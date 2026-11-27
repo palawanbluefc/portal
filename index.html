@@ -48,7 +48,6 @@
     .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F0F2F5; font-size: 0.9rem; }
     .check-row:last-child { border-bottom: none; }
     .check-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--navy); }
-    .badge { display: inline-block; background: #DDF4FF; color: #0969DA; font-weight: 700; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; }
     .help-box { font-size: 0.82rem; color: var(--muted); background: #FFF8C5; border: 1px solid #E3B341; padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
   </style>
 </head>
@@ -236,7 +235,6 @@
       <div><span>Signing Parent</span><strong>${p.Parent1_Given_Name} ${p.Parent1_Last_Name}</strong></div>
     `;
 
-    // Sync medical checkboxes with database defaults
     document.getElementById("med-allergies").checked = (p.Medical_Allergies || "NO").toUpperCase() !== "NO";
     document.getElementById("med-medication").checked = (p.Medical_Medication || "NO").toUpperCase() !== "NO";
     document.getElementById("med-special").checked = (p.Medical_Special_Needs || "NO").toUpperCase() !== "NO";
@@ -295,7 +293,7 @@
       const monthName = now.toLocaleString("en-US", { month: "long" });
       const yearTwoDigit = String(now.getFullYear()).slice(-2);
 
-      const draw = (pageIdx, text, x, y, size = 9.5, isBold = false) => {
+      const draw = (pageIdx, text, x, y, size = 9, isBold = false) => {
         if (!text || !pages[pageIdx]) return;
         pages[pageIdx].drawText(String(text), {
           x, y, size, font: isBold ? fontBold : font, color: PDFLib.rgb(0.05, 0.08, 0.15)
@@ -304,121 +302,139 @@
 
       const stampSigs = (pageIdx, playerPos, parentPos) => {
         if (!pages[pageIdx]) return;
-        pages[pageIdx].drawImage(playerSigImg, { x: playerPos.x, y: playerPos.y, width: 105, height: 28 });
-        pages[pageIdx].drawImage(parentSigImg, { x: parentPos.x, y: parentPos.y, width: 105, height: 28 });
+        pages[pageIdx].drawImage(playerSigImg, { x: playerPos.x, y: playerPos.y, width: 95, height: 25 });
+        pages[pageIdx].drawImage(parentSigImg, { x: parentPos.x, y: parentPos.y, width: 95, height: 25 });
       };
 
-      // --- PAGE 1: CONSENT AND WAIVER ---
-      draw(0, compName, 232, 703, 10, true);
-      draw(0, parent1Full, 105, 675, 9.5);
-      draw(0, parent2Full, 335, 675, 9.5);
-      draw(0, playerFull, 235, 648, 9.5);
-      draw(0, p.Nationality || "Filipino", 72, 622, 9.5);
-      draw(0, p.Home_Address, 245, 622, 9);
-      draw(0, rfaName, 72, 571, 9.5);
+      // =========================================================
+      // PAGE 1: CONSENT AND WAIVER (Calibrated to exact lines)
+      // =========================================================
+      draw(0, compName, 186, 736, 10, true);
+      draw(0, parent1Full, 90, 720, 9);
+      draw(0, parent2Full, 326, 720, 9);
+      draw(0, playerFull, 218, 688, 9);
+      draw(0, p.Nationality || "Filipino", 422, 688, 9);
+      draw(0, p.Home_Address, 138, 657, 9);
+      draw(0, rfaName, 142, 613, 9);
 
-      // Execution date & city
-      draw(0, dayNum, 132, 234, 9.5);
-      draw(0, monthName, 198, 234, 9.5);
-      draw(0, yearTwoDigit, 303, 234, 9.5);
-      draw(0, signingCity, 338, 234, 9.5);
+      // Execution date & city ("Signed this __ day of ____ 20__ at _____ Philippines")
+      draw(0, dayNum, 77, 262, 9);
+      draw(0, monthName, 136, 262, 9);
+      draw(0, yearTwoDigit, 243, 262, 9);
+      draw(0, signingCity, 275, 262, 9);
 
-      // Page 1 Signatures & Contact Blocks
-      stampSigs(0, { x: 95, y: 185 }, { x: 350, y: 185 });
-      draw(0, playerFull, 95, 178, 8.5, true);
-      draw(0, parent1Full, 350, 178, 8.5, true);
-      draw(0, dateStr, 145, 152, 8.5);
-      draw(0, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 152, 8);
-      draw(0, p.Player_Email, 130, 138, 8.5);
-      draw(0, p.Parent1_Email, 385, 138, 8.5);
-      draw(0, p.Player_Mobile || p.Parent1_Mobile, 125, 124, 8.5);
-      draw(0, p.Parent1_Mobile, 380, 124, 8.5);
+      // Side-by-side signatures & contact lines
+      stampSigs(0, { x: 65, y: 247 }, { x: 335, y: 247 });
+      draw(0, playerFull, 30, 247, 8.5, true);
+      draw(0, parent1Full, 295, 247, 8.5, true);
+      draw(0, dateStr, 30, 216, 8.5);
+      draw(0, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 295, 216, 8.5);
+      draw(0, p.Player_Email, 30, 185, 8.5);
+      draw(0, p.Parent1_Email, 295, 185, 8.5);
+      draw(0, p.Player_Mobile || p.Parent1_Mobile, 30, 153, 8.5);
+      draw(0, p.Parent1_Mobile, 295, 153, 8.5);
 
       // Emergency & Insurance (Bottom of Page 1)
-      draw(0, p.Emergency_Name, 112, 90, 8.5);
-      draw(0, p.Emergency_Mobile, 365, 90, 8.5);
-      draw(0, p.Emergency_Mobile, 125, 76, 8.5);
-      draw(0, p.Emergency_Email, 375, 76, 8.5);
-      draw(0, p.Insurance_Company, 192, 62, 8.5);
-      draw(0, p.Policy_Holder, 175, 48, 8.5);
-      draw(0, p.Policy_Number, 395, 48, 8.5);
+      draw(0, p.Emergency_Name, 138, 106, 8.5);
+      draw(0, p.Emergency_Mobile, 138, 90, 8.5);
+      draw(0, p.Emergency_Email, 402, 90, 8.5);
+      draw(0, p.Insurance_Company, 186, 75, 8.5);
+      draw(0, p.Emergency_Mobile, 138, 59, 8.5);
+      draw(0, p.Policy_Holder, 138, 43, 8.5);
+      draw(0, p.Policy_Number, 402, 43, 8.5);
 
-      // --- PAGE 2: CODE OF CONDUCT ---
-      draw(1, compName, 232, 703, 10, true);
-      stampSigs(1, { x: 95, y: 125 }, { x: 350, y: 125 });
-      draw(1, playerFull, 95, 118, 8.5, true);
-      draw(1, parent1Full, 350, 118, 8.5, true);
-      draw(1, dateStr, 145, 92, 8.5);
-      draw(1, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 92, 8);
-      draw(1, p.Player_Email, 130, 78, 8.5);
-      draw(1, p.Parent1_Email, 385, 78, 8.5);
-      draw(1, p.Player_Mobile || p.Parent1_Mobile, 125, 64, 8.5);
-      draw(1, p.Parent1_Mobile, 380, 64, 8.5);
+      // =========================================================
+      // PAGE 2: CODE OF CONDUCT (Calibrated to exact lines)
+      // =========================================================
+      draw(1, compName, 186, 685, 10, true);
+      stampSigs(1, { x: 80, y: 155 }, { x: 385, y: 155 });
+      draw(1, playerFull, 38, 155, 8.5, true);
+      draw(1, parent1Full, 336, 155, 8.5, true);
+      draw(1, dateStr, 38, 111, 8.5);
+      draw(1, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 336, 111, 8.5);
+      draw(1, p.Player_Email, 38, 80, 8.5);
+      draw(1, p.Parent1_Email, 336, 80, 8.5);
+      draw(1, p.Player_Mobile || p.Parent1_Mobile, 38, 48, 8.5);
+      draw(1, p.Parent1_Mobile, 336, 48, 8.5);
 
-      // --- PAGE 3: CONCUSSION FACT SHEET HEADER ---
-      draw(2, compName, 232, 703, 10, true);
+      // =========================================================
+      // PAGE 3: CONCUSSION FACT SHEET HEADER
+      // =========================================================
+      draw(2, compName, 186, 704, 10, true);
 
-      // --- PAGE 4: CONCUSSION SIGNATURES ---
-      draw(3, playerFull, 95, 172, 9, true);
-      stampSigs(3, { x: 95, y: 132 }, { x: 350, y: 155 });
-      draw(3, parent1Full, 350, 148, 8.5, true);
-      draw(3, p.Parent1_Relationship || "Parent", 415, 132, 8.5);
-      draw(3, p.Player_Email, 130, 112, 8.5);
-      draw(3, p.Parent1_Email, 385, 112, 8.5);
-      draw(3, p.Player_Mobile || p.Parent1_Mobile, 125, 96, 8.5);
-      draw(3, p.Parent1_Mobile, 380, 96, 8.5);
+      // =========================================================
+      // PAGE 4: CONCUSSION SIGNATURES (Stacked Single-Column)
+      // =========================================================
+      draw(3, playerFull, 138, 230, 9, true);
+      pages[3].drawImage(playerSigImg, { x: 145, y: 213, width: 95, height: 22 });
+      draw(3, p.Player_Email, 138, 198, 9);
+      draw(3, p.Player_Mobile || p.Parent1_Mobile, 138, 183, 9);
 
-      // --- PAGE 5: MEDICAL CHECKLIST ---
-      draw(4, compName, 232, 703, 10, true);
-      draw(4, playerPSA, 195, 650, 10, true);
+      pages[3].drawImage(parentSigImg, { x: 265, y: 95, width: 95, height: 22 });
+      draw(3, parent1Full, 138, 96, 9, true);
+      draw(3, p.Parent1_Relationship || "Parent", 138, 80, 9);
+      draw(3, p.Parent1_Email, 138, 64, 9);
+      draw(3, p.Parent1_Mobile, 138, 49, 9);
+
+      // =========================================================
+      // PAGE 5: MEDICAL CHECKLIST (Calibrated to exact lines)
+      // =========================================================
+      draw(4, compName, 186, 692, 10, true);
+      draw(4, playerPSA, 186, 661, 9.5, true);
 
       const hasAllergies = document.getElementById("med-allergies").checked;
       const hasMed = document.getElementById("med-medication").checked;
       const hasSpecial = document.getElementById("med-special").checked;
       const hasDisab = document.getElementById("med-disability").checked;
 
-      draw(4, "X", hasAllergies ? 290 : 242, 608, 10, true);
-      if (hasAllergies && p.Medical_Allergies !== "NO") draw(4, p.Medical_Allergies, 390, 608, 8.5);
+      // Allergies: NO box at (171, 610), YES box at (171, 596), specify line at x=295, y=598
+      draw(4, "X", 171, hasAllergies ? 596 : 610, 9, true);
+      if (hasAllergies && p.Medical_Allergies && p.Medical_Allergies !== "NO") draw(4, p.Medical_Allergies, 295, 598, 8.5);
 
-      draw(4, "X", hasMed ? 290 : 242, 578, 10, true);
-      if (hasMed && p.Medical_Medication !== "NO") draw(4, p.Medical_Medication, 390, 578, 8.5);
+      // Medication: NO box at (171, 567), YES box at (171, 549), specify line at x=295, y=550
+      draw(4, "X", 171, hasMed ? 549 : 567, 9, true);
+      if (hasMed && p.Medical_Medication && p.Medical_Medication !== "NO") draw(4, p.Medical_Medication, 295, 550, 8.5);
 
-      draw(4, "X", hasSpecial ? 290 : 242, 548, 10, true);
-      if (hasSpecial && p.Medical_Special_Needs !== "NO") draw(4, p.Medical_Special_Needs, 390, 548, 8.5);
+      // Special Needs: NO box at (171, 515), YES box at (171, 502), specify line at x=295, y=503
+      draw(4, "X", 171, hasSpecial ? 502 : 515, 9, true);
+      if (hasSpecial && p.Medical_Special_Needs && p.Medical_Special_Needs !== "NO") draw(4, p.Medical_Special_Needs, 295, 503, 8.5);
 
-      draw(4, "X", hasDisab ? 290 : 242, 518, 10, true);
-      if (hasDisab && p.Medical_Disability !== "NO") draw(4, p.Medical_Disability, 390, 518, 8.5);
+      // Disability: NO box at (171, 468), YES box at (171, 454), specify line at x=295, y=456
+      draw(4, "X", 171, hasDisab ? 454 : 468, 9, true);
+      if (hasDisab && p.Medical_Disability && p.Medical_Disability !== "NO") draw(4, p.Medical_Disability, 295, 456, 8.5);
 
-      draw(4, p.Doctor_Name, 175, 486, 9);
-      draw(4, p.Doctor_Contact, 210, 466, 9);
-      draw(4, p.Medical_Other_Notes, 210, 446, 9);
+      draw(4, p.Doctor_Name, 186, 418, 9);
+      draw(4, p.Doctor_Contact, 186, 395, 9);
+      draw(4, p.Medical_Other_Notes, 186, 373, 9);
 
-      stampSigs(4, { x: 95, y: 125 }, { x: 350, y: 125 });
-      draw(4, playerFull, 95, 118, 8.5, true);
-      draw(4, parent1Full, 350, 118, 8.5, true);
-      draw(4, dateStr, 145, 92, 8.5);
-      draw(4, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 92, 8);
-      draw(4, p.Player_Email, 130, 78, 8.5);
-      draw(4, p.Parent1_Email, 385, 78, 8.5);
-      draw(4, p.Player_Mobile || p.Parent1_Mobile, 125, 64, 8.5);
-      draw(4, p.Parent1_Mobile, 380, 64, 8.5);
+      stampSigs(4, { x: 65, y: 193 }, { x: 335, y: 193 });
+      draw(4, playerFull, 30, 193, 8.5, true);
+      draw(4, parent1Full, 295, 193, 8.5, true);
+      draw(4, dateStr, 30, 162, 8.5);
+      draw(4, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 295, 162, 8.5);
+      draw(4, p.Player_Email, 30, 130, 8.5);
+      draw(4, p.Parent1_Email, 295, 130, 8.5);
+      draw(4, p.Player_Mobile || p.Parent1_Mobile, 30, 99, 8.5);
+      draw(4, p.Parent1_Mobile, 295, 99, 8.5);
 
-      // --- PAGE 6: SOCIAL MEDIA CONSENT ---
-      draw(5, compName, 232, 682, 10, true);
-      if (document.getElementById("soc-website").checked) draw(5, "X", 158, 434, 10, true);
-      if (document.getElementById("soc-social").checked) draw(5, "X", 158, 416, 10, true);
-      if (document.getElementById("soc-print").checked) draw(5, "X", 158, 398, 10, true);
-      if (document.getElementById("soc-analysis").checked) draw(5, "X", 158, 380, 10, true);
+      // =========================================================
+      // PAGE 6: SOCIAL MEDIA CONSENT (Calibrated to exact lines)
+      // =========================================================
+      draw(5, compName, 186, 685, 10, true);
+      if (document.getElementById("soc-website").checked)  draw(5, "X", 154, 431, 10, true);
+      if (document.getElementById("soc-social").checked)   draw(5, "X", 154, 400, 10, true);
+      if (document.getElementById("soc-print").checked)    draw(5, "X", 154, 369, 10, true);
+      if (document.getElementById("soc-analysis").checked) draw(5, "X", 154, 337, 10, true);
 
-      stampSigs(5, { x: 95, y: 165 }, { x: 350, y: 165 });
-      draw(5, playerFull, 95, 158, 8.5, true);
-      draw(5, parent1Full, 350, 158, 8.5, true);
-      draw(5, dateStr, 145, 132, 8.5);
-      draw(5, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 132, 8);
-      draw(5, p.Player_Email, 130, 118, 8.5);
-      draw(5, p.Parent1_Email, 385, 118, 8.5);
-      draw(5, p.Player_Mobile || p.Parent1_Mobile, 125, 104, 8.5);
-      draw(5, p.Parent1_Mobile, 380, 104, 8.5);
+      stampSigs(5, { x: 80, y: 276 }, { x: 385, y: 276 });
+      draw(5, playerFull, 38, 276, 8.5, true);
+      draw(5, parent1Full, 336, 276, 8.5, true);
+      draw(5, dateStr, 38, 233, 8.5);
+      draw(5, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 336, 233, 8.5);
+      draw(5, p.Player_Email, 38, 201, 8.5);
+      draw(5, p.Parent1_Email, 336, 201, 8.5);
+      draw(5, p.Player_Mobile || p.Parent1_Mobile, 38, 170, 8.5);
+      draw(5, p.Parent1_Mobile, 336, 170, 8.5);
 
       const pdfBytes = await pdfDoc.save();
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
@@ -433,7 +449,6 @@
 
       document.getElementById("print-shop-tip").classList.remove("hidden");
 
-      // Log generation silently in Google Sheets
       fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
