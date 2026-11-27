@@ -27,7 +27,16 @@ function logout() {
   window.location.href = "index.html";
 }
 
-// Refresh session players from server after signup or edit
+// Converts legacy drive.google.com/uc?id=... links into iOS Safari-compatible lh3 CDN URLs
+function formatDrivePhotoUrl(url) {
+  if (!url) return "";
+  const match = String(url).match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(url).match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `https://lh3.googleusercontent.com/d/${match[1]}=s600`;
+  }
+  return url;
+}
+
 async function refreshSessionData() {
   const s = getSession();
   if (!s) return null;
