@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Palawan Blue FC — Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <h1>Palawan Blue Football Club</h1>
+  <p id="header-subtitle">Club Portal</p>
+</header>
+
+<div class="container">
+
+  <div class="card" style="display:flex; justify-content:space-between; align-items:center;">
+    <div>
+      <strong id="user-name" style="font-size:1rem; color:var(--navy);">Welcome</strong>
+      <div style="margin-top:4px;">
+        <span class="badge" id="user-role-badge">Parent</span>
+        <button id="btn-switch-view" class="btn btn-outline btn-sm hidden" style="margin-left:6px; padding:3px 8px; font-size:0.75rem;" onclick="togglePreviewMode()">Preview Parent View</button>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="card">
+    <h2>Active Services</h2>
+
+    <a href="signup.html" class="nav-card">
+      <div>
+        <strong>New Player Sign Up</strong>
+        <span>Register a player & capture 1x1 ID photo</span>
+      </div>
+      <span style="font-weight:700; color:var(--blue);">&rarr;</span>
+    </a>
+
+    <a href="player-edit.html" class="nav-card" style="margin-bottom:0;">
+      <div>
+        <strong>Edit Existing Player & 1x1 Photo</strong>
+        <span id="edit-desc">Update player info, medical notes, or 1x1 photo</span>
+      </div>
+      <span style="font-weight:700; color:var(--blue);">&rarr;</span>
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>Upcoming Modules (Offline / Coming Soon)</h2>
+
+    <div class="nav-card disabled">
+      <div>
+        <strong>Fill Out, Print & Send Forms</strong>
+        <span>PFF Minor Consent (6-page) & PARFA forms</span>
+      </div>
+      <span class="badge badge-muted">Coming Soon</span>
+    </div>
+
+    <div id="card-competitions" class="nav-card disabled">
+      <div>
+        <strong>Edit Competitions & Match Scores</strong>
+        <span>Manage tournaments & log wins/losses (Staff Only)</span>
+      </div>
+      <span class="badge badge-muted">Coming Soon</span>
+    </div>
+
+    <div id="card-roster" class="nav-card disabled">
+      <div>
+        <strong>Master Roster & Photo Gallery</strong>
+        <span>Printable age-group rosters with 1x1 photos (Staff Only)</span>
+      </div>
+      <span class="badge badge-muted">Coming Soon</span>
+    </div>
+
+    <div class="nav-card disabled" style="margin-bottom:0;">
+      <div>
+        <strong>Competition Reports (Wins & Losses)</strong>
+        <span>View tournament standings & match results</span>
+      </div>
+      <span class="badge badge-muted">Coming Soon</span>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+  const session = requireAuth();
+  let previewAsParent = false;
+
+  if (session) {
+    renderDashboard();
+  }
+
+  function togglePreviewMode() {
+    previewAsParent = !previewAsParent;
+    renderDashboard();
+  }
+
+  function renderDashboard() {
+    const u = session.user;
+    const isStaffRole = (u.role === "Registrar" || u.role === "Coach") && !previewAsParent;
+
+    document.getElementById("user-name").textContent = u.name;
+    document.getElementById("user-role-badge").textContent = previewAsParent ? "Parent (Preview)" : u.role;
+
+    // Show toggle if user is both Staff AND Parent
+    const switchBtn = document.getElementById("btn-switch-view");
+    if ((u.role === "Registrar" || u.role === "Coach") && u.isAlsoParent) {
+      switchBtn.classList.remove("hidden");
+      switchBtn.textContent = previewAsParent ? `Back to ${u.role} View` : "Preview Parent View";
+    }
+
+    document.getElementById("edit-desc").textContent = isStaffRole
+      ? "Update any player on the club roster (your children appear first)"
+      : "Update your child's info, medical notes, or 1x1 photo";
+
+    // Hide Staff-only modules when in Parent view
+    document.getElementById("card-competitions").classList.toggle("hidden", !isStaffRole);
+    document.getElementById("card-roster").classList.toggle("hidden", !isStaffRole);
+  }
+</script>
+</body>
+</html>
