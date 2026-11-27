@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Palawan Blue FC — New Player Sign Up</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <h1>Palawan Blue Football Club</h1>
+  <p>New Player Registration</p>
+</header>
+
+<div class="container">
+
+  <div style="margin-bottom:12px;">
+    <a id="back-link" href="index.html" class="btn btn-outline btn-sm">&larr; Back</a>
+  </div>
+
+  <!-- 1. 1x1 PHOTO CAPTURE -->
+  <div class="card">
+    <h2>1. Player 1x1 ID Photo</h2>
+    <div class="photo-box">
+      <div class="reminder-banner">
+        <strong>Photo Reminder:</strong> Please take the photo against a <strong>plain white background</strong>, facing forward with clear lighting on the face (no hats or sunglasses). The app automatically crops it to a 1x1 square.
+      </div>
+
+      <div class="photo-frame">
+        <span class="photo-placeholder" id="photo-placeholder">Tap below to take or select a 1x1 photo</span>
+        <img id="photo-preview" class="hidden" alt="1x1 Preview" />
+      </div>
+
+      <div class="photo-actions">
+        <label class="file-btn" style="margin:0;">
+          Take Photo (Camera)
+          <input type="file" accept="image/*" capture="user" class="hidden" onchange="handlePhoto(this)" />
+        </label>
+        <label class="file-btn secondary" style="margin:0;">
+          Choose from Gallery
+          <input type="file" accept="image/*" class="hidden" onchange="handlePhoto(this)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PLAYER DETAILS (PSA FORMAT) -->
+  <div class="card">
+    <h2>2. Player Information (PSA Format)</h2>
+    <label for="s-last">Player Last Name *</label>
+    <input type="text" id="s-last" required />
+
+    <div class="row-2">
+      <div>
+        <label for="s-given">Given Name(s) *</label>
+        <input type="text" id="s-given" required />
+      </div>
+      <div>
+        <label for="s-middle">Middle Name</label>
+        <input type="text" id="s-middle" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="s-birthdate">Birthdate *</label>
+        <input type="date" id="s-birthdate" required />
+      </div>
+      <div>
+        <label for="s-gender">Gender *</label>
+        <select id="s-gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="s-age">Age Group</label>
+        <select id="s-age">
+          <option value="U6">U6</option>
+          <option value="U8">U8</option>
+          <option value="U10" selected>U10</option>
+          <option value="U12">U12</option>
+          <option value="U14">U14</option>
+          <option value="U16">U16</option>
+          <option value="U18">U18</option>
+        </select>
+      </div>
+      <div>
+        <label for="s-jersey">Preferred Jersey # (Optional)</label>
+        <input type="text" id="s-jersey" inputmode="numeric" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="s-nationality">Nationality</label>
+        <input type="text" id="s-nationality" value="Filipino" />
+      </div>
+      <div>
+        <label for="s-player-mobile">Player Mobile (Optional)</label>
+        <input type="tel" id="s-player-mobile" inputmode="numeric" />
+      </div>
+    </div>
+
+    <label for="s-school">School Name</label>
+    <input type="text" id="s-school" />
+  </div>
+
+  <!-- 3. PARENT & LOGIN PIN -->
+  <div class="card">
+    <h2>3. Parent / Guardian & Login PIN</h2>
+    <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Use the same mobile number and 4-digit PIN if registering siblings so all your children appear under one login.</p>
+
+    <label for="s-p1-last">Parent Last Name *</label>
+    <input type="text" id="s-p1-last" />
+    <div class="row-2">
+      <div>
+        <label for="s-p1-given">Given Name(s) *</label>
+        <input type="text" id="s-p1-given" />
+      </div>
+      <div>
+        <label for="s-p1-middle">Middle Name</label>
+        <input type="text" id="s-p1-middle" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="s-p1-rel">Relationship</label>
+        <select id="s-p1-rel">
+          <option value="Father">Father</option>
+          <option value="Mother">Mother</option>
+          <option value="Legal Guardian">Legal Guardian</option>
+        </select>
+      </div>
+      <div>
+        <label for="s-p1-mobile">Parent Login Mobile *</label>
+        <input type="tel" id="s-p1-mobile" placeholder="09171234567" inputmode="numeric" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="s-pin">Create 4-Digit PIN *</label>
+        <input type="password" id="s-pin" placeholder="1234" maxlength="4" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="s-p1-email">Parent Email (Optional)</label>
+        <input type="email" id="s-p1-email" />
+      </div>
+    </div>
+
+    <label for="s-address">Home Address</label>
+    <input type="text" id="s-address" placeholder="Barangay, City/Municipality, Palawan" />
+  </div>
+
+  <!-- 4. EMERGENCY & MEDICAL -->
+  <div class="card">
+    <h2>4. Emergency Contact & Medical Notes</h2>
+    <div class="row-2">
+      <div>
+        <label for="s-emerg-name">Emergency Contact Name</label>
+        <input type="text" id="s-emerg-name" />
+      </div>
+      <div>
+        <label for="s-emerg-mobile">Emergency Mobile No.</label>
+        <input type="tel" id="s-emerg-mobile" inputmode="numeric" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="s-allergies">Allergies (or NO)</label>
+        <input type="text" id="s-allergies" value="NO" />
+      </div>
+      <div>
+        <label for="s-meds">Medication (or NO)</label>
+        <input type="text" id="s-meds" value="NO" />
+      </div>
+    </div>
+
+    <button id="btn-submit" class="btn btn-success" onclick="submitSignup()">Complete Player Registration</button>
+    <div id="signup-status" class="hidden"></div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+  const session = getSession();
+  if (session) {
+    document.getElementById("back-link").href = "dashboard.html";
+    // Pre-fill parent details if logged-in parent is adding a sibling
+    const ownChild = (session.players || []).find(p => p.isOwnChild);
+    if (ownChild) {
+      document.getElementById("s-p1-last").value = ownChild.Parent1_Last_Name || "";
+      document.getElementById("s-p1-given").value = ownChild.Parent1_Given_Name || "";
+      document.getElementById("s-p1-middle").value = ownChild.Parent1_Middle_Name || "";
+      document.getElementById("s-p1-rel").value = ownChild.Parent1_Relationship || "Father";
+      document.getElementById("s-p1-mobile").value = session.mobile || "";
+      document.getElementById("s-pin").value = session.pin || "";
+      document.getElementById("s-p1-email").value = ownChild.Parent1_Email || "";
+      document.getElementById("s-address").value = ownChild.Home_Address || "";
+      document.getElementById("s-emerg-name").value = ownChild.Emergency_Name || "";
+      document.getElementById("s-emerg-mobile").value = ownChild.Emergency_Mobile || "";
+    }
+  }
+
+  let croppedBase64 = "";
+
+  function handlePhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    cropImageTo1x1(input.files[0], (dataUrl) => {
+      croppedBase64 = dataUrl;
+      const img = document.getElementById("photo-preview");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+      document.getElementById("photo-placeholder").classList.add("hidden");
+    });
+  }
+
+  async function submitSignup() {
+    const btn = document.getElementById("btn-submit");
+    const statusBox = document.getElementById("signup-status");
+    statusBox.classList.add("hidden");
+
+    const playerPayload = {
+      Player_Last_Name: document.getElementById("s-last").value.trim(),
+      Player_Given_Name: document.getElementById("s-given").value.trim(),
+      Player_Middle_Name: document.getElementById("s-middle").value.trim(),
+      Birthdate: document.getElementById("s-birthdate").value.trim(),
+      Gender: document.getElementById("s-gender").value,
+      Age_Group: document.getElementById("s-age").value,
+      Jersey_Number: document.getElementById("s-jersey").value.trim(),
+      Nationality: document.getElementById("s-nationality").value.trim(),
+      Player_Mobile: document.getElementById("s-player-mobile").value.trim(),
+      School_Name: document.getElementById("s-school").value.trim(),
+      Parent1_Last_Name: document.getElementById("s-p1-last").value.trim(),
+      Parent1_Given_Name: document.getElementById("s-p1-given").value.trim(),
+      Parent1_Middle_Name: document.getElementById("s-p1-middle").value.trim(),
+      Parent1_Relationship: document.getElementById("s-p1-rel").value,
+      Parent_Login_Mobile: document.getElementById("s-p1-mobile").value.trim(),
+      Parent1_Mobile: document.getElementById("s-p1-mobile").value.trim(),
+      PIN: document.getElementById("s-pin").value.trim(),
+      Parent1_Email: document.getElementById("s-p1-email").value.trim(),
+      Home_Address: document.getElementById("s-address").value.trim(),
+      Emergency_Name: document.getElementById("s-emerg-name").value.trim(),
+      Emergency_Mobile: document.getElementById("s-emerg-mobile").value.trim(),
+      Medical_Allergies: document.getElementById("s-allergies").value.trim() || "NO",
+      Medical_Medication: document.getElementById("s-meds").value.trim() || "NO"
+    };
+
+    btn.disabled = true;
+    btn.textContent = croppedBase64 ? "Uploading 1x1 Photo & Registering..." : "Registering Player...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "signup_player",
+          player: playerPayload,
+          photoBase64: croppedBase64
+        })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        statusBox.className = "error-msg";
+        statusBox.textContent = data.message || "Registration failed.";
+      } else {
+        if (session) await refreshSessionData();
+        statusBox.className = "success-msg";
+        statusBox.innerHTML = `${data.message}<br/><a href="${session ? 'dashboard.html' : 'index.html'}" style="color:var(--navy); display:inline-block; margin-top:8px;">Return to ${session ? 'Dashboard' : 'Login'} &rarr;</a>`;
+        btn.classList.add("hidden");
+      }
+      statusBox.classList.remove("hidden");
+    } catch (e) {
+      statusBox.className = "error-msg";
+      statusBox.textContent = "Network error. Please try again.";
+      statusBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Complete Player Registration";
+    }
+  }
+</script>
+</body>
+</html>
