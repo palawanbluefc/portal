@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Palawan Blue FC — Player Forms Portal</title>
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #1B365D;
+      --blue: #2B5B9E;
+      --light: #F4F7FB;
+      --border: #D0D7DE;
+      --text: #1F2328;
+      --muted: #57606A;
+      --success: #1A7F37;
+      --danger: #CF222E;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--light); color: var(--text); padding-bottom: 40px; }
+    header { background: var(--navy); color: #fff; padding: 18px 16px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+    header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+    header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
+    .container { max-width: 520px; margin: 18px auto; padding: 0 14px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--navy); }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 12px 0 5px; color: var(--text); }
+    input[type="text"], input[type="tel"], input[type="password"], select {
+      width: 100%; padding: 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(43,91,158,0.15); }
+    .btn {
+      display: block; width: 100%; padding: 14px; font-size: 1rem; font-weight: 700; text-align: center;
+      border: none; border-radius: 8px; cursor: pointer; margin-top: 14px; transition: opacity 0.15s;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; width: auto; display: inline-block; margin-top: 6px; }
+    .hidden { display: none !important; }
+    .error-msg { background: #FFEBE9; color: var(--danger); padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 12px; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.85rem; background: var(--light); padding: 12px; border-radius: 8px; }
+    .info-grid div span { display: block; color: var(--muted); font-size: 0.75rem; }
+    .sig-wrap { border: 1.5px dashed #8C959F; border-radius: 8px; background: #FAFBFD; touch-action: none; }
+    canvas { width: 100%; height: 140px; display: block; }
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #F0F2F5; font-size: 0.9rem; }
+    .check-row:last-child { border-bottom: none; }
+    .check-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--navy); }
+    .badge { display: inline-block; background: #DDF4FF; color: #0969DA; font-weight: 700; font-size: 0.78rem; padding: 3px 8px; border-radius: 99px; }
+    .help-box { font-size: 0.82rem; color: var(--muted); background: #FFF8C5; border: 1px solid #E3B341; padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Palawan Blue Football Club</h1>
+  <p>Parent Self-Service Tournament Forms</p>
+</header>
+
+<div class="container">
+
+  <!-- STEP 1: LOGIN -->
+  <div id="step-login" class="card">
+    <h2>Parent Login</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin-top:0;">Enter your registered mobile number and 4-digit club PIN. No email or Google account required.</p>
+    <label for="login-mobile">Registered Mobile Number</label>
+    <input type="tel" id="login-mobile" placeholder="09171234567" inputmode="numeric" />
+    <label for="login-pin">4-Digit Club PIN</label>
+    <input type="password" id="login-pin" placeholder="••••" maxlength="6" inputmode="numeric" />
+    <button id="btn-login" class="btn btn-primary" onclick="handleLogin()">Access Player Forms</button>
+    <div id="login-error" class="error-msg hidden"></div>
+  </div>
+
+  <!-- STEP 2: PLAYER & FORM SELECTION -->
+  <div id="step-form" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0;">1. Select Player & Form</h2>
+        <button class="btn btn-outline btn-sm" style="margin:0;" onclick="logout()">Logout</button>
+      </div>
+
+      <label for="select-player">Player</label>
+      <select id="select-player" onchange="renderPlayerSummary()"></select>
+
+      <div id="player-summary" class="info-grid" style="margin-top:12px;"></div>
+
+      <label for="select-form">Tournament / Club Form</label>
+      <select id="select-form" onchange="toggleFormSections()">
+        <option value="pff_consent">PFF Minor Consent & Safeguarding Packet (6 Pages)</option>
+      </select>
+    </div>
+
+    <!-- PFF SPECIFIC OPTIONS -->
+    <div id="section-pff-options" class="card">
+      <h2>2. PFF Form Confirmations</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Verify medical items and social media permissions before signing.</p>
+
+      <label>Medical Checklist (Page 5)</label>
+      <div class="check-row"><input type="checkbox" id="med-allergies" /> <span>Player has Allergies</span></div>
+      <div class="check-row"><input type="checkbox" id="med-medication" /> <span>Player takes Regular Medication</span></div>
+      <div class="check-row"><input type="checkbox" id="med-special" /> <span>Player has Special Needs</span></div>
+      <div class="check-row"><input type="checkbox" id="med-disability" /> <span>Player has a Disability requiring access needs</span></div>
+
+      <label style="margin-top:16px;">Social Media & Photo Consent (Page 6)</label>
+      <div class="check-row"><input type="checkbox" id="soc-website" checked /> <span>Use on PFF website</span></div>
+      <div class="check-row"><input type="checkbox" id="soc-social" checked /> <span>Use on PFF social media pages</span></div>
+      <div class="check-row"><input type="checkbox" id="soc-print" checked /> <span>Use for printed or digital publications</span></div>
+      <div class="check-row"><input type="checkbox" id="soc-analysis" checked /> <span>Use for performance development / analysis</span></div>
+    </div>
+
+    <!-- SIGNATURES -->
+    <div class="card">
+      <h2>3. E-Signatures (Stamped Across All Pages)</h2>
+      <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Sign once using your finger—the app places both signatures onto all 5 signature blocks automatically.</p>
+
+      <label>Parent / Legal Guardian Signature</label>
+      <div class="sig-wrap"><canvas id="pad-parent"></canvas></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="padParent.clear()">Clear Parent Signature</button>
+
+      <label style="margin-top:16px;">Player Signature (Minor)</label>
+      <div class="sig-wrap"><canvas id="pad-player"></canvas></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="padPlayer.clear()">Clear Player Signature</button>
+
+      <button id="btn-generate" class="btn btn-success" onclick="generatePDF()">Generate & Download Printable PDF</button>
+      <div id="gen-error" class="error-msg hidden"></div>
+
+      <div id="print-shop-tip" class="help-box hidden">
+        <strong>PDF Ready!</strong> Your filled 6-page form has been downloaded.<br/>
+        <strong>No printer at home?</strong> Open your phone's <em>Files / Downloads</em> folder and send this PDF via <strong>Messenger</strong> or email to any computer/print shop for A4 printing.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzJUn-nI7EQ9DyrW19d4LfqZfpc-diN0Tg_HHucmUVFOQFvcsqHBfxj1W_92n0NaKjc2Q/exec";
+
+  let appState = { players: [], settings: {} };
+  let padParent, padPlayer;
+
+  window.addEventListener("DOMContentLoaded", () => {
+    padParent = setupCanvas("pad-parent");
+    padPlayer = setupCanvas("pad-player");
+  });
+
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.offsetWidth * ratio;
+    canvas.height = 140 * ratio;
+    canvas.getContext("2d").scale(ratio, ratio);
+    return new SignaturePad(canvas, { penColor: "#0F172A" });
+  }
+
+  function resizeCanvases() {
+    if (!padParent || !padPlayer) return;
+    const pData = padParent.toData();
+    const cData = padPlayer.toData();
+    padParent = setupCanvas("pad-parent");
+    padPlayer = setupCanvas("pad-player");
+    padParent.fromData(pData);
+    padPlayer.fromData(cData);
+  }
+  window.addEventListener("resize", resizeCanvases);
+
+  async function handleLogin() {
+    const mobile = document.getElementById("login-mobile").value.trim();
+    const pin = document.getElementById("login-pin").value.trim();
+    const btn = document.getElementById("btn-login");
+    const errBox = document.getElementById("login-error");
+
+    errBox.classList.add("hidden");
+    btn.disabled = true;
+    btn.textContent = "Checking Club Roster...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "login", mobile, pin })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        errBox.textContent = data.message || "Login failed.";
+        errBox.classList.remove("hidden");
+      } else {
+        appState.players = data.players;
+        appState.settings = data.settings;
+        populatePlayerDropdown();
+        document.getElementById("step-login").classList.add("hidden");
+        document.getElementById("step-form").classList.remove("hidden");
+        setTimeout(resizeCanvases, 50);
+      }
+    } catch (e) {
+      errBox.textContent = "Network error. Please check your mobile data or Wi-Fi and try again.";
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Access Player Forms";
+    }
+  }
+
+  function logout() {
+    appState = { players: [], settings: {} };
+    document.getElementById("login-pin").value = "";
+    document.getElementById("step-form").classList.add("hidden");
+    document.getElementById("step-login").classList.remove("hidden");
+    document.getElementById("print-shop-tip").classList.add("hidden");
+  }
+
+  function populatePlayerDropdown() {
+    const sel = document.getElementById("select-player");
+    sel.innerHTML = "";
+    appState.players.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${p.Player_Given_Name} ${p.Player_Last_Name} (${p.Player_ID} • ${p.Age_Group})`;
+      sel.appendChild(opt);
+    });
+    renderPlayerSummary();
+  }
+
+  function renderPlayerSummary() {
+    const idx = document.getElementById("select-player").value;
+    const p = appState.players[idx];
+    const s = appState.settings;
+    if (!p) return;
+
+    document.getElementById("player-summary").innerHTML = `
+      <div><span>Player ID</span><strong>${p.Player_ID}</strong></div>
+      <div><span>Competition</span><strong>${s.Active_Competition || "RFA Youth League"}</strong></div>
+      <div><span>Birthdate / Division</span><strong>${p.Birthdate} (${p.Age_Group})</strong></div>
+      <div><span>Signing Parent</span><strong>${p.Parent1_Given_Name} ${p.Parent1_Last_Name}</strong></div>
+    `;
+
+    // Sync medical checkboxes with database defaults
+    document.getElementById("med-allergies").checked = (p.Medical_Allergies || "NO").toUpperCase() !== "NO";
+    document.getElementById("med-medication").checked = (p.Medical_Medication || "NO").toUpperCase() !== "NO";
+    document.getElementById("med-special").checked = (p.Medical_Special_Needs || "NO").toUpperCase() !== "NO";
+    document.getElementById("med-disability").checked = (p.Medical_Disability || "NO").toUpperCase() !== "NO";
+  }
+
+  function toggleFormSections() {
+    const formType = document.getElementById("select-form").value;
+    document.getElementById("section-pff-options").classList.toggle("hidden", formType !== "pff_consent");
+  }
+
+  async function generatePDF() {
+    const errBox = document.getElementById("gen-error");
+    errBox.classList.add("hidden");
+
+    if (padParent.isEmpty() || padPlayer.isEmpty()) {
+      errBox.textContent = "Please provide both Parent and Player signatures before generating the PDF.";
+      errBox.classList.remove("hidden");
+      return;
+    }
+
+    const btn = document.getElementById("btn-generate");
+    btn.disabled = true;
+    btn.textContent = "Generating 6-Page PDF...";
+
+    try {
+      const idx = document.getElementById("select-player").value;
+      const p = appState.players[idx];
+      const s = appState.settings;
+
+      const existingPdfBytes = await fetch("pff-minor-consent.pdf").then(r => {
+        if (!r.ok) throw new Error("Blank PFF PDF template (pff-minor-consent.pdf) not found on server.");
+        return r.arrayBuffer();
+      });
+
+      const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+      const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+      const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+      const parentSigImg = await pdfDoc.embedPng(padParent.toDataURL("image/png"));
+      const playerSigImg = await pdfDoc.embedPng(padPlayer.toDataURL("image/png"));
+
+      const pages = pdfDoc.getPages();
+      const compName = s.Active_Competition || "RFA YOUTH LEAGUE 2026";
+      const rfaName = s.RFA_Name || "Palawan Regional Football Association (PARFA)";
+      const signingCity = s.Signing_City || "Puerto Princesa City";
+
+      const playerFull = `${p.Player_Given_Name} ${p.Player_Middle_Name ? p.Player_Middle_Name + " " : ""}${p.Player_Last_Name}`.trim();
+      const playerPSA = `${p.Player_Last_Name}, ${p.Player_Given_Name} ${p.Player_Middle_Name || ""}`.trim();
+      const parent1Full = `${p.Parent1_Given_Name} ${p.Parent1_Middle_Name ? p.Parent1_Middle_Name + " " : ""}${p.Parent1_Last_Name}`.trim();
+      const parent2Full = p.Parent2_Given_Name ? `${p.Parent2_Given_Name} ${p.Parent2_Middle_Name ? p.Parent2_Middle_Name + " " : ""}${p.Parent2_Last_Name}`.trim() : "";
+
+      const now = new Date();
+      const dateStr = now.toISOString().split("T")[0];
+      const dayNum = String(now.getDate());
+      const monthName = now.toLocaleString("en-US", { month: "long" });
+      const yearTwoDigit = String(now.getFullYear()).slice(-2);
+
+      const draw = (pageIdx, text, x, y, size = 9.5, isBold = false) => {
+        if (!text || !pages[pageIdx]) return;
+        pages[pageIdx].drawText(String(text), {
+          x, y, size, font: isBold ? fontBold : font, color: PDFLib.rgb(0.05, 0.08, 0.15)
+        });
+      };
+
+      const stampSigs = (pageIdx, playerPos, parentPos) => {
+        if (!pages[pageIdx]) return;
+        pages[pageIdx].drawImage(playerSigImg, { x: playerPos.x, y: playerPos.y, width: 105, height: 28 });
+        pages[pageIdx].drawImage(parentSigImg, { x: parentPos.x, y: parentPos.y, width: 105, height: 28 });
+      };
+
+      // --- PAGE 1: CONSENT AND WAIVER ---
+      draw(0, compName, 232, 703, 10, true);
+      draw(0, parent1Full, 105, 675, 9.5);
+      draw(0, parent2Full, 335, 675, 9.5);
+      draw(0, playerFull, 235, 648, 9.5);
+      draw(0, p.Nationality || "Filipino", 72, 622, 9.5);
+      draw(0, p.Home_Address, 245, 622, 9);
+      draw(0, rfaName, 72, 571, 9.5);
+
+      // Execution date & city
+      draw(0, dayNum, 132, 234, 9.5);
+      draw(0, monthName, 198, 234, 9.5);
+      draw(0, yearTwoDigit, 303, 234, 9.5);
+      draw(0, signingCity, 338, 234, 9.5);
+
+      // Page 1 Signatures & Contact Blocks
+      stampSigs(0, { x: 95, y: 185 }, { x: 350, y: 185 });
+      draw(0, playerFull, 95, 178, 8.5, true);
+      draw(0, parent1Full, 350, 178, 8.5, true);
+      draw(0, dateStr, 145, 152, 8.5);
+      draw(0, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 152, 8);
+      draw(0, p.Player_Email, 130, 138, 8.5);
+      draw(0, p.Parent1_Email, 385, 138, 8.5);
+      draw(0, p.Player_Mobile || p.Parent1_Mobile, 125, 124, 8.5);
+      draw(0, p.Parent1_Mobile, 380, 124, 8.5);
+
+      // Emergency & Insurance (Bottom of Page 1)
+      draw(0, p.Emergency_Name, 112, 90, 8.5);
+      draw(0, p.Emergency_Mobile, 365, 90, 8.5);
+      draw(0, p.Emergency_Mobile, 125, 76, 8.5);
+      draw(0, p.Emergency_Email, 375, 76, 8.5);
+      draw(0, p.Insurance_Company, 192, 62, 8.5);
+      draw(0, p.Policy_Holder, 175, 48, 8.5);
+      draw(0, p.Policy_Number, 395, 48, 8.5);
+
+      // --- PAGE 2: CODE OF CONDUCT ---
+      draw(1, compName, 232, 703, 10, true);
+      stampSigs(1, { x: 95, y: 125 }, { x: 350, y: 125 });
+      draw(1, playerFull, 95, 118, 8.5, true);
+      draw(1, parent1Full, 350, 118, 8.5, true);
+      draw(1, dateStr, 145, 92, 8.5);
+      draw(1, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 92, 8);
+      draw(1, p.Player_Email, 130, 78, 8.5);
+      draw(1, p.Parent1_Email, 385, 78, 8.5);
+      draw(1, p.Player_Mobile || p.Parent1_Mobile, 125, 64, 8.5);
+      draw(1, p.Parent1_Mobile, 380, 64, 8.5);
+
+      // --- PAGE 3: CONCUSSION FACT SHEET HEADER ---
+      draw(2, compName, 232, 703, 10, true);
+
+      // --- PAGE 4: CONCUSSION SIGNATURES ---
+      draw(3, playerFull, 95, 172, 9, true);
+      stampSigs(3, { x: 95, y: 132 }, { x: 350, y: 155 });
+      draw(3, parent1Full, 350, 148, 8.5, true);
+      draw(3, p.Parent1_Relationship || "Parent", 415, 132, 8.5);
+      draw(3, p.Player_Email, 130, 112, 8.5);
+      draw(3, p.Parent1_Email, 385, 112, 8.5);
+      draw(3, p.Player_Mobile || p.Parent1_Mobile, 125, 96, 8.5);
+      draw(3, p.Parent1_Mobile, 380, 96, 8.5);
+
+      // --- PAGE 5: MEDICAL CHECKLIST ---
+      draw(4, compName, 232, 703, 10, true);
+      draw(4, playerPSA, 195, 650, 10, true);
+
+      const hasAllergies = document.getElementById("med-allergies").checked;
+      const hasMed = document.getElementById("med-medication").checked;
+      const hasSpecial = document.getElementById("med-special").checked;
+      const hasDisab = document.getElementById("med-disability").checked;
+
+      draw(4, "X", hasAllergies ? 290 : 242, 608, 10, true);
+      if (hasAllergies && p.Medical_Allergies !== "NO") draw(4, p.Medical_Allergies, 390, 608, 8.5);
+
+      draw(4, "X", hasMed ? 290 : 242, 578, 10, true);
+      if (hasMed && p.Medical_Medication !== "NO") draw(4, p.Medical_Medication, 390, 578, 8.5);
+
+      draw(4, "X", hasSpecial ? 290 : 242, 548, 10, true);
+      if (hasSpecial && p.Medical_Special_Needs !== "NO") draw(4, p.Medical_Special_Needs, 390, 548, 8.5);
+
+      draw(4, "X", hasDisab ? 290 : 242, 518, 10, true);
+      if (hasDisab && p.Medical_Disability !== "NO") draw(4, p.Medical_Disability, 390, 518, 8.5);
+
+      draw(4, p.Doctor_Name, 175, 486, 9);
+      draw(4, p.Doctor_Contact, 210, 466, 9);
+      draw(4, p.Medical_Other_Notes, 210, 446, 9);
+
+      stampSigs(4, { x: 95, y: 125 }, { x: 350, y: 125 });
+      draw(4, playerFull, 95, 118, 8.5, true);
+      draw(4, parent1Full, 350, 118, 8.5, true);
+      draw(4, dateStr, 145, 92, 8.5);
+      draw(4, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 92, 8);
+      draw(4, p.Player_Email, 130, 78, 8.5);
+      draw(4, p.Parent1_Email, 385, 78, 8.5);
+      draw(4, p.Player_Mobile || p.Parent1_Mobile, 125, 64, 8.5);
+      draw(4, p.Parent1_Mobile, 380, 64, 8.5);
+
+      // --- PAGE 6: SOCIAL MEDIA CONSENT ---
+      draw(5, compName, 232, 682, 10, true);
+      if (document.getElementById("soc-website").checked) draw(5, "X", 158, 434, 10, true);
+      if (document.getElementById("soc-social").checked) draw(5, "X", 158, 416, 10, true);
+      if (document.getElementById("soc-print").checked) draw(5, "X", 158, 398, 10, true);
+      if (document.getElementById("soc-analysis").checked) draw(5, "X", 158, 380, 10, true);
+
+      stampSigs(5, { x: 95, y: 165 }, { x: 350, y: 165 });
+      draw(5, playerFull, 95, 158, 8.5, true);
+      draw(5, parent1Full, 350, 158, 8.5, true);
+      draw(5, dateStr, 145, 132, 8.5);
+      draw(5, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 425, 132, 8);
+      draw(5, p.Player_Email, 130, 118, 8.5);
+      draw(5, p.Parent1_Email, 385, 118, 8.5);
+      draw(5, p.Player_Mobile || p.Parent1_Mobile, 125, 104, 8.5);
+      draw(5, p.Parent1_Mobile, 380, 104, 8.5);
+
+      const pdfBytes = await pdfDoc.save();
+      const blob = new Blob([pdfBytes], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${p.Player_ID}_${p.Player_Last_Name}_PFF_Consent.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      document.getElementById("print-shop-tip").classList.remove("hidden");
+
+      // Log generation silently in Google Sheets
+      fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "log",
+          playerId: p.Player_ID,
+          playerName: playerFull,
+          formName: "PFF Minor Consent (6-Page)",
+          competition: compName
+        })
+      }).catch(() => {});
+
+    } catch (err) {
+      errBox.textContent = err.message || "Error generating PDF.";
+      errBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Generate & Download Printable PDF";
+    }
+  }
+</script>
+</body>
+</html>
