@@ -175,4 +175,243 @@
     <div class="row-2">
       <div>
         <label for="f-emerg-mobile">Emergency Mobile No.</label>
-        <input type="tel" id="f-emerg-mobile
+        <input type="tel" id="f-emerg-mobile" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="f-emerg-email">Emergency Email (Optional)</label>
+        <input type="email" id="f-emerg-email" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="f-allergies">Allergies (Write NO if none)</label>
+        <input type="text" id="f-allergies" />
+      </div>
+      <div>
+        <label for="f-medication">Regular Medication (or NO)</label>
+        <input type="text" id="f-medication" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="f-special">Special Needs (or NO)</label>
+        <input type="text" id="f-special" />
+      </div>
+      <div>
+        <label for="f-disability">Disability / Access Needs (or NO)</label>
+        <input type="text" id="f-disability" />
+      </div>
+    </div>
+
+    <div class="row-2">
+      <div>
+        <label for="f-doc-name">Doctor's Name (Optional)</label>
+        <input type="text" id="f-doc-name" />
+      </div>
+      <div>
+        <label for="f-doc-contact">Doctor's Contact (Optional)</label>
+        <input type="tel" id="f-doc-contact" inputmode="numeric" />
+      </div>
+    </div>
+
+    <label for="f-med-notes">Other Medical Notes (Optional)</label>
+    <input type="text" id="f-med-notes" />
+
+    <button id="btn-save" class="btn btn-success" onclick="savePlayerProfile()">Save Profile & 1x1 Photo</button>
+    <div id="save-status" class="hidden"></div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+<script>
+  let session = requireAuth();
+  let croppedPhotoBase64 = "";
+
+  if (session) {
+    populatePlayerDropdown();
+  }
+
+  function populatePlayerDropdown() {
+    const sel = document.getElementById("select-player");
+    sel.innerHTML = "";
+
+    const ownKids = session.players.filter(p => p.isOwnChild);
+    const otherKids = session.players.filter(p => !p.isOwnChild);
+
+    if (ownKids.length > 0 && otherKids.length > 0) {
+      const grpOwn = document.createElement("optgroup");
+      grpOwn.label = "My Children";
+      ownKids.forEach(p => grpOwn.appendChild(makePlayerOption(p)));
+      sel.appendChild(grpOwn);
+
+      const grpAll = document.createElement("optgroup");
+      grpAll.label = "All Club Players";
+      otherKids.forEach(p => grpAll.appendChild(makePlayerOption(p)));
+      sel.appendChild(grpAll);
+    } else {
+      session.players.forEach(p => sel.appendChild(makePlayerOption(p)));
+    }
+
+    loadSelectedPlayer();
+  }
+
+  function makePlayerOption(p) {
+    const opt = document.createElement("option");
+    opt.value = p.Player_ID;
+    opt.textContent = `${p.Player_Last_Name}, ${p.Player_Given_Name} (${p.Player_ID} • ${p.Age_Group})`;
+    return opt;
+  }
+
+  function loadSelectedPlayer() {
+    const selectedId = document.getElementById("select-player").value;
+    const p = session.players.find(item => item.Player_ID === selectedId);
+    if (!p) return;
+
+    croppedPhotoBase64 = "";
+    document.getElementById("save-status").classList.add("hidden");
+    document.getElementById("badge-player-id").textContent = p.Player_ID || "";
+
+    const previewImg = document.getElementById("photo-preview");
+    const placeholder = document.getElementById("photo-placeholder");
+    if (p.Photo_URL) {
+      previewImg.src = formatDrivePhotoUrl(p.Photo_URL);
+      previewImg.classList.remove("hidden");
+      placeholder.classList.add("hidden");
+    } else {
+      previewImg.classList.add("hidden");
+      placeholder.classList.remove("hidden");
+    }
+
+    document.getElementById("f-player-last").value = p.Player_Last_Name || "";
+    document.getElementById("f-player-given").value = p.Player_Given_Name || "";
+    document.getElementById("f-player-middle").value = p.Player_Middle_Name || "";
+    document.getElementById("f-birthdate").value = p.Birthdate || "";
+    document.getElementById("f-gender").value = p.Gender || "Male";
+    document.getElementById("f-age-group").value = p.Age_Group || "U10";
+    document.getElementById("f-jersey").value = p.Jersey_Number || "";
+    document.getElementById("f-nationality").value = p.Nationality || "Filipino";
+    document.getElementById("f-player-mobile").value = p.Player_Mobile || "";
+    document.getElementById("f-school").value = p.School_Name || "";
+    document.getElementById("f-player-email").value = p.Player_Email || "";
+
+    document.getElementById("f-p1-last").value = p.Parent1_Last_Name || "";
+    document.getElementById("f-p1-given").value = p.Parent1_Given_Name || "";
+    document.getElementById("f-p1-middle").value = p.Parent1_Middle_Name || "";
+    document.getElementById("f-p1-rel").value = p.Parent1_Relationship || "Father";
+    document.getElementById("f-p1-mobile").value = p.Parent1_Mobile || "";
+    document.getElementById("f-p1-email").value = p.Parent1_Email || "";
+
+    document.getElementById("f-p2-last").value = p.Parent2_Last_Name || "";
+    document.getElementById("f-p2-given").value = p.Parent2_Given_Name || "";
+    document.getElementById("f-p2-middle").value = p.Parent2_Middle_Name || "";
+    document.getElementById("f-address").value = p.Home_Address || "";
+
+    document.getElementById("f-emerg-name").value = p.Emergency_Name || "";
+    document.getElementById("f-emerg-mobile").value = p.Emergency_Mobile || "";
+    document.getElementById("f-emerg-email").value = p.Emergency_Email || "";
+
+    document.getElementById("f-allergies").value = p.Medical_Allergies || "NO";
+    document.getElementById("f-medication").value = p.Medical_Medication || "NO";
+    document.getElementById("f-special").value = p.Medical_Special_Needs || "NO";
+    document.getElementById("f-disability").value = p.Medical_Disability || "NO";
+    document.getElementById("f-doc-name").value = p.Doctor_Name || "";
+    document.getElementById("f-doc-contact").value = p.Doctor_Contact || "";
+    document.getElementById("f-med-notes").value = p.Medical_Other_Notes || "";
+  }
+
+  function handlePhoto(input) {
+    if (!input.files || !input.files[0]) return;
+    cropImageTo1x1(input.files[0], (dataUrl) => {
+      croppedPhotoBase64 = dataUrl;
+      const img = document.getElementById("photo-preview");
+      img.src = dataUrl;
+      img.classList.remove("hidden");
+      document.getElementById("photo-placeholder").classList.add("hidden");
+    });
+  }
+
+  async function savePlayerProfile() {
+    const selectedId = document.getElementById("select-player").value;
+    const btn = document.getElementById("btn-save");
+    const statusBox = document.getElementById("save-status");
+    statusBox.classList.add("hidden");
+
+    const updates = {
+      Player_Last_Name: document.getElementById("f-player-last").value.trim(),
+      Player_Given_Name: document.getElementById("f-player-given").value.trim(),
+      Player_Middle_Name: document.getElementById("f-player-middle").value.trim(),
+      Birthdate: document.getElementById("f-birthdate").value.trim(),
+      Gender: document.getElementById("f-gender").value,
+      Age_Group: document.getElementById("f-age-group").value,
+      Jersey_Number: document.getElementById("f-jersey").value.trim(),
+      Nationality: document.getElementById("f-nationality").value.trim(),
+      School_Name: document.getElementById("f-school").value.trim(),
+      Player_Mobile: document.getElementById("f-player-mobile").value.trim(),
+      Player_Email: document.getElementById("f-player-email").value.trim(),
+      Parent1_Last_Name: document.getElementById("f-p1-last").value.trim(),
+      Parent1_Given_Name: document.getElementById("f-p1-given").value.trim(),
+      Parent1_Middle_Name: document.getElementById("f-p1-middle").value.trim(),
+      Parent1_Relationship: document.getElementById("f-p1-rel").value,
+      Parent1_Mobile: document.getElementById("f-p1-mobile").value.trim(),
+      Parent1_Email: document.getElementById("f-p1-email").value.trim(),
+      Parent2_Last_Name: document.getElementById("f-p2-last").value.trim(),
+      Parent2_Given_Name: document.getElementById("f-p2-given").value.trim(),
+      Parent2_Middle_Name: document.getElementById("f-p2-middle").value.trim(),
+      Home_Address: document.getElementById("f-address").value.trim(),
+      Emergency_Name: document.getElementById("f-emerg-name").value.trim(),
+      Emergency_Mobile: document.getElementById("f-emerg-mobile").value.trim(),
+      Emergency_Email: document.getElementById("f-emerg-email").value.trim(),
+      Medical_Allergies: document.getElementById("f-allergies").value.trim() || "NO",
+      Medical_Medication: document.getElementById("f-medication").value.trim() || "NO",
+      Medical_Special_Needs: document.getElementById("f-special").value.trim() || "NO",
+      Medical_Disability: document.getElementById("f-disability").value.trim() || "NO",
+      Doctor_Name: document.getElementById("f-doc-name").value.trim(),
+      Doctor_Contact: document.getElementById("f-doc-contact").value.trim(),
+      Medical_Other_Notes: document.getElementById("f-med-notes").value.trim()
+    };
+
+    btn.disabled = true;
+    btn.textContent = croppedPhotoBase64 ? "Uploading 1x1 Photo & Saving..." : "Saving Profile...";
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        body: JSON.stringify({
+          action: "update_player",
+          mobile: session.mobile,
+          pin: session.pin,
+          playerId: selectedId,
+          updates: updates,
+          photoBase64: croppedPhotoBase64
+        })
+      });
+      const data = await res.json();
+
+      if (!data.success) {
+        statusBox.className = "error-msg";
+        statusBox.textContent = data.message || "Error saving profile.";
+      } else {
+        session = await refreshSessionData();
+        croppedPhotoBase64 = "";
+        populatePlayerDropdown();
+        document.getElementById("select-player").value = selectedId;
+
+        statusBox.className = "success-msg";
+        statusBox.textContent = "Saved! Profile and 1x1 ID photo updated.";
+      }
+      statusBox.classList.remove("hidden");
+    } catch (e) {
+      statusBox.className = "error-msg";
+      statusBox.textContent = "Network error while saving.";
+      statusBox.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Save Profile & 1x1 Photo";
+    }
+  }
+</script>
+</body>
+</html>
