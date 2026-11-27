@@ -271,6 +271,7 @@
       });
 
       const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+      const form = pdfDoc.getForm();
       const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
       const fontBold = await pdfDoc.embedFont(PDFLib.StandardFonts.HelveticaBold);
 
@@ -288,10 +289,11 @@
       const parent2Full = p.Parent2_Given_Name ? `${p.Parent2_Given_Name} ${p.Parent2_Middle_Name ? p.Parent2_Middle_Name + " " : ""}${p.Parent2_Last_Name}`.trim() : "";
 
       const now = new Date();
-      const dateStr = now.toISOString().split("T")[0];
       const dayNum = String(now.getDate());
       const monthName = now.toLocaleString("en-US", { month: "long" });
-      const yearTwoDigit = String(now.getFullYear()).slice(-2);
+      const yearFull = String(now.getFullYear());
+      const yearTwoDigit = yearFull.slice(-2);
+      const longDate = `${monthName} ${dayNum}, ${yearFull}`;
 
       const draw = (pageIdx, text, x, y, size = 9, isBold = false) => {
         if (!text || !pages[pageIdx]) return;
@@ -300,14 +302,59 @@
         });
       };
 
-      const stampSigs = (pageIdx, playerPos, parentPos) => {
-        if (!pages[pageIdx]) return;
-        pages[pageIdx].drawImage(playerSigImg, { x: playerPos.x, y: playerPos.y, width: 95, height: 25 });
-        pages[pageIdx].drawImage(parentSigImg, { x: parentPos.x, y: parentPos.y, width: 95, height: 25 });
+      // Helper: creates a centered, interactive fillable textbox on top of any signature/contact line
+      let fieldCounter = 1;
+      const addCenteredBox = (pageIdx, value, centerX, y, width, height = 14, fontSize = 8.5) => {
+        const page = pages[pageIdx];
+        if (!page) return;
+        const tf = form.createTextField(`field_${fieldCounter++}`);
+        tf.setText(String(value || ""));
+        tf.setAlignment(PDFLib.TextAlignment.Center);
+        tf.addToPage(page, {
+          x: centerX - width / 2,
+          y: y,
+          width: width,
+          height: height,
+          borderWidth: 0,
+          backgroundColor: undefined,
+          textColor: PDFLib.rgb(0.05, 0.08, 0.15),
+          font: font
+        });
+        tf.setFontSize(fontSize);
+      };
+
+      const stampCenteredSigs = (pageIdx, leftCenterX, rightCenterX, y) => {
+        const page = pages[pageIdx];
+        if (!page) return;
+        const sigW = 90;
+        const sigH = 24;
+        page.drawImage(playerSigImg, { x: leftCenterX - sigW / 2, y, width: sigW, height: sigH });
+        page.drawImage(parentSigImg, { x: rightCenterX - sigW / 2, y, width: sigW, height: sigH });
+      };
+
+      // Helper for the 4-row side-by-side signature & contact block on Pages 1, 2, 5, 6
+      const buildSignatureBlock = (pageIdx, leftX0, leftX1, rightX0, rightX1, yRows) => {
+        const leftMid = (leftX0 + leftX1) / 2;
+        const rightMid = (rightX0 + rightX1) / 2;
+        const leftW = leftX1 - leftX0;
+        const rightW = rightX1 - rightX0;
+
+        stampCenteredSigs(pageIdx, leftMid, rightMid, yRows.sig + 4);
+        addCenteredBox(pageIdx, playerFull, leftMid, yRows.sig, leftW, 13, 8.5);
+        addCenteredBox(pageIdx, parent1Full, rightMid, yRows.sig, rightW, 13, 8.5);
+
+        addCenteredBox(pageIdx, longDate, leftMid, yRows.date, leftW, 13, 8.5);
+        addCenteredBox(pageIdx, `${longDate} (${p.Parent1_Relationship || "Parent"})`, rightMid, yRows.date, rightW, 13, 8.5);
+
+        addCenteredBox(pageIdx, p.Player_Email, leftMid, yRows.email, leftW, 13, 8.5);
+        addCenteredBox(pageIdx, p.Parent1_Email, rightMid, yRows.email, rightW, 13, 8.5);
+
+        addCenteredBox(pageIdx, p.Player_Mobile || p.Parent1_Mobile, leftMid, yRows.phone, leftW, 13, 8.5);
+        addCenteredBox(pageIdx, p.Parent1_Mobile, rightMid, yRows.phone, rightW, 13, 8.5);
       };
 
       // =========================================================
-      // PAGE 1: CONSENT AND WAIVER (Calibrated to exact lines)
+      // PAGE 1: CONSENT AND WAIVER
       // =========================================================
       draw(0, compName, 186, 736, 10, true);
       draw(0, parent1Full, 90, 720, 9);
@@ -315,24 +362,18 @@
       draw(0, playerFull, 218, 688, 9);
       draw(0, p.Nationality || "Filipino", 422, 688, 9);
       draw(0, p.Home_Address, 138, 657, 9);
-      draw(0, rfaName, 142, 613, 9);
+      draw(0, rfaName, 142, 615.5, 9); // Raised slightly above line
 
-      // Execution date & city ("Signed this __ day of ____ 20__ at _____ Philippines")
-      draw(0, dayNum, 77, 262, 9);
-      draw(0, monthName, 136, 262, 9);
-      draw(0, yearTwoDigit, 243, 262, 9);
-      draw(0, signingCity, 275, 262, 9);
+      // Execution date & city (raised slightly above line)
+      draw(0, dayNum, 77, 264.5, 9);
+      draw(0, monthName, 136, 264.5, 9);
+      draw(0, yearTwoDigit, 243, 264.5, 9);
+      draw(0, signingCity, 275, 264.5, 9);
 
-      // Side-by-side signatures & contact lines
-      stampSigs(0, { x: 65, y: 247 }, { x: 335, y: 247 });
-      draw(0, playerFull, 30, 247, 8.5, true);
-      draw(0, parent1Full, 295, 247, 8.5, true);
-      draw(0, dateStr, 30, 216, 8.5);
-      draw(0, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 295, 216, 8.5);
-      draw(0, p.Player_Email, 30, 185, 8.5);
-      draw(0, p.Parent1_Email, 295, 185, 8.5);
-      draw(0, p.Player_Mobile || p.Parent1_Mobile, 30, 153, 8.5);
-      draw(0, p.Parent1_Mobile, 295, 153, 8.5);
+      // Centered interactive signature block (Page 1)
+      buildSignatureBlock(0, 25.5, 216.0, 291.2, 494.3, {
+        sig: 246, date: 215, email: 183.5, phone: 152
+      });
 
       // Emergency & Insurance (Bottom of Page 1)
       draw(0, p.Emergency_Name, 138, 106, 8.5);
@@ -344,18 +385,12 @@
       draw(0, p.Policy_Number, 402, 43, 8.5);
 
       // =========================================================
-      // PAGE 2: CODE OF CONDUCT (Calibrated to exact lines)
+      // PAGE 2: CODE OF CONDUCT
       // =========================================================
       draw(1, compName, 186, 685, 10, true);
-      stampSigs(1, { x: 80, y: 155 }, { x: 385, y: 155 });
-      draw(1, playerFull, 38, 155, 8.5, true);
-      draw(1, parent1Full, 336, 155, 8.5, true);
-      draw(1, dateStr, 38, 111, 8.5);
-      draw(1, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 336, 111, 8.5);
-      draw(1, p.Player_Email, 38, 80, 8.5);
-      draw(1, p.Parent1_Email, 336, 80, 8.5);
-      draw(1, p.Player_Mobile || p.Parent1_Mobile, 38, 48, 8.5);
-      draw(1, p.Parent1_Mobile, 336, 48, 8.5);
+      buildSignatureBlock(1, 34.7, 258.2, 333.1, 561.2, {
+        sig: 153.5, date: 110, email: 78.5, phone: 47
+      });
 
       // =========================================================
       // PAGE 3: CONCUSSION FACT SHEET HEADER
@@ -377,7 +412,7 @@
       draw(3, p.Parent1_Mobile, 138, 49, 9);
 
       // =========================================================
-      // PAGE 5: MEDICAL CHECKLIST (Calibrated to exact lines)
+      // PAGE 5: MEDICAL CHECKLIST (Centered X's + Centered Sig Block)
       // =========================================================
       draw(4, compName, 186, 692, 10, true);
       draw(4, playerPSA, 186, 661, 9.5, true);
@@ -387,38 +422,29 @@
       const hasSpecial = document.getElementById("med-special").checked;
       const hasDisab = document.getElementById("med-disability").checked;
 
-      // Allergies: NO box at (171, 610), YES box at (171, 596), specify line at x=295, y=598
-      draw(4, "X", 171, hasAllergies ? 596 : 610, 9, true);
+      // Centered inside the square checkboxes on Page 5
+      draw(4, "X", 171.5, hasAllergies ? 596.5 : 612.5, 9, true);
       if (hasAllergies && p.Medical_Allergies && p.Medical_Allergies !== "NO") draw(4, p.Medical_Allergies, 295, 598, 8.5);
 
-      // Medication: NO box at (171, 567), YES box at (171, 549), specify line at x=295, y=550
-      draw(4, "X", 171, hasMed ? 549 : 567, 9, true);
+      draw(4, "X", 171.5, hasMed ? 549.5 : 566.5, 9, true);
       if (hasMed && p.Medical_Medication && p.Medical_Medication !== "NO") draw(4, p.Medical_Medication, 295, 550, 8.5);
 
-      // Special Needs: NO box at (171, 515), YES box at (171, 502), specify line at x=295, y=503
-      draw(4, "X", 171, hasSpecial ? 502 : 515, 9, true);
+      draw(4, "X", 171.5, hasSpecial ? 502.0 : 517.5, 9, true);
       if (hasSpecial && p.Medical_Special_Needs && p.Medical_Special_Needs !== "NO") draw(4, p.Medical_Special_Needs, 295, 503, 8.5);
 
-      // Disability: NO box at (171, 468), YES box at (171, 454), specify line at x=295, y=456
-      draw(4, "X", 171, hasDisab ? 454 : 468, 9, true);
+      draw(4, "X", 171.5, hasDisab ? 454.5 : 470.5, 9, true);
       if (hasDisab && p.Medical_Disability && p.Medical_Disability !== "NO") draw(4, p.Medical_Disability, 295, 456, 8.5);
 
       draw(4, p.Doctor_Name, 186, 418, 9);
       draw(4, p.Doctor_Contact, 186, 395, 9);
       draw(4, p.Medical_Other_Notes, 186, 373, 9);
 
-      stampSigs(4, { x: 65, y: 193 }, { x: 335, y: 193 });
-      draw(4, playerFull, 30, 193, 8.5, true);
-      draw(4, parent1Full, 295, 193, 8.5, true);
-      draw(4, dateStr, 30, 162, 8.5);
-      draw(4, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 295, 162, 8.5);
-      draw(4, p.Player_Email, 30, 130, 8.5);
-      draw(4, p.Parent1_Email, 295, 130, 8.5);
-      draw(4, p.Player_Mobile || p.Parent1_Mobile, 30, 99, 8.5);
-      draw(4, p.Parent1_Mobile, 295, 99, 8.5);
+      buildSignatureBlock(4, 25.5, 216.0, 291.2, 494.3, {
+        sig: 191.5, date: 160, email: 128.5, phone: 97
+      });
 
       // =========================================================
-      // PAGE 6: SOCIAL MEDIA CONSENT (Calibrated to exact lines)
+      // PAGE 6: SOCIAL MEDIA CONSENT
       // =========================================================
       draw(5, compName, 186, 685, 10, true);
       if (document.getElementById("soc-website").checked)  draw(5, "X", 154, 431, 10, true);
@@ -426,15 +452,11 @@
       if (document.getElementById("soc-print").checked)    draw(5, "X", 154, 369, 10, true);
       if (document.getElementById("soc-analysis").checked) draw(5, "X", 154, 337, 10, true);
 
-      stampSigs(5, { x: 80, y: 276 }, { x: 385, y: 276 });
-      draw(5, playerFull, 38, 276, 8.5, true);
-      draw(5, parent1Full, 336, 276, 8.5, true);
-      draw(5, dateStr, 38, 233, 8.5);
-      draw(5, `${dateStr} (${p.Parent1_Relationship || "Parent"})`, 336, 233, 8.5);
-      draw(5, p.Player_Email, 38, 201, 8.5);
-      draw(5, p.Parent1_Email, 336, 201, 8.5);
-      draw(5, p.Player_Mobile || p.Parent1_Mobile, 38, 170, 8.5);
-      draw(5, p.Parent1_Mobile, 336, 170, 8.5);
+      buildSignatureBlock(5, 34.7, 258.2, 333.1, 561.2, {
+        sig: 274.5, date: 231, email: 200, phone: 168.5
+      });
+
+      form.updateFieldAppearances(font);
 
       const pdfBytes = await pdfDoc.save();
       const blob = new Blob([pdfBytes], { type: "application/pdf" });
