@@ -1,0 +1,70 @@
+:root {
+  --navy: #1B365D;
+  --blue: #2B5B9E;
+  --light: #F4F7FB;
+  --border: #D0D7DE;
+  --text: #1F2328;
+  --muted: #57606A;
+  --success: #1A7F37;
+  --danger: #CF222E;
+}
+* { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { margin: 0; background: var(--light); color: var(--text); padding-bottom: 50px; }
+header { background: var(--navy); color: #fff; padding: 18px 16px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+header h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.3px; }
+header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.85; }
+.container { max-width: 540px; margin: 18px auto; padding: 0 14px; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+h2 { margin: 0 0 10px; font-size: 1.05rem; color: var(--navy); border-bottom: 1px solid #EEF2F6; padding-bottom: 8px; }
+label { display: block; font-size: 0.82rem; font-weight: 600; margin: 11px 0 4px; color: var(--text); }
+input[type="text"], input[type="tel"], input[type="email"], input[type="date"], input[type="password"], select {
+  width: 100%; padding: 11px 12px; font-size: 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff;
+}
+input:focus, select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(43,91,158,0.15); }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn {
+  display: block; width: 100%; padding: 14px; font-size: 1rem; font-weight: 700; text-align: center;
+  border: none; border-radius: 8px; cursor: pointer; margin-top: 14px; text-decoration: none; transition: opacity 0.15s;
+}
+.btn:active { opacity: 0.85; }
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn-primary { background: var(--navy); color: #fff; }
+.btn-success { background: var(--success); color: #fff; }
+.btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+.btn-sm { padding: 7px 12px; font-size: 0.82rem; width: auto; display: inline-block; margin: 0; }
+.hidden { display: none !important; }
+.error-msg { background: #FFEBE9; color: var(--danger); padding: 11px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 12px; }
+.success-msg { background: #DAFBE1; color: var(--success); padding: 11px 12px; border-radius: 8px; font-size: 0.88rem; margin-top: 12px; font-weight: 600; }
+.badge { display: inline-block; background: #DDF4FF; color: #0969DA; font-weight: 700; font-size: 0.78rem; padding: 3px 9px; border-radius: 99px; }
+.badge-muted { background: #EAEEF2; color: #57606A; }
+
+/* 1x1 Photo Capture */
+.photo-box { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.photo-frame {
+  width: 190px; height: 190px; border-radius: 10px; border: 2px solid var(--navy);
+  background: #F8FAFC; overflow: hidden; display: flex; align-items: center; justify-content: center;
+  margin: 10px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+.photo-placeholder { color: var(--muted); font-size: 0.82rem; padding: 14px; }
+.reminder-banner {
+  background: #FFF8C5; border: 1px solid #E3B341; color: #5C4500;
+  padding: 10px 12px; border-radius: 8px; font-size: 0.83rem; line-height: 1.4; width: 100%; text-align: left;
+}
+.photo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 10px; }
+.file-btn {
+  background: var(--blue); color: #fff; padding: 12px 10px; border-radius: 8px; font-weight: 700;
+  font-size: 0.88rem; text-align: center; cursor: pointer; display: block;
+}
+.file-btn.secondary { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+
+/* Dashboard Menu Cards */
+.nav-card {
+  display: flex; justify-content: space-between; align-items: center; padding: 15px 16px;
+  border: 1px solid var(--border); border-radius: 10px; background: #fff; margin-bottom: 10px;
+  text-decoration: none; color: var(--text); transition: border-color 0.15s;
+}
+.nav-card:hover { border-color: var(--blue); }
+.nav-card.disabled { opacity: 0.55; pointer-events: none; background: #F8FAFC; }
+.nav-card strong { display: block; font-size: 0.98rem; color: var(--navy); }
+.nav-card span { font-size: 0.82rem; color: var(--muted); }
