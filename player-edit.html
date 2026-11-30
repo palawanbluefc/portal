@@ -23,10 +23,12 @@
   <!-- Player Switcher -->
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
-      <span class="badge" id="badge-player-id">26-001-F</span>
+      <span class="badge" id="badge-player-id">Loading...</span>
       <span style="font-size:0.82rem; color:var(--muted);">Select Player to Edit</span>
     </div>
-    <select id="select-player" style="margin-top:10px;" onchange="loadSelectedPlayer()"></select>
+    <select id="select-player" style="margin-top:10px;" onchange="loadSelectedPlayer()" disabled>
+      <option>Loading roster...</option>
+    </select>
   </div>
 
   <!-- 1. 1x1 Photo Capture -->
@@ -322,25 +324,25 @@
   let croppedPhotoBase64 = "";
   let psaBase64 = "";
   let psaMimeType = "";
+  let activePlayer = null;
 
-  if (session) {
-    // If any cached player in sessionStorage is missing Player_ID or _rowIndex, refresh once
+  (async function initPage() {
+    if (!session) return;
+    const sel = document.getElementById("select-player");
     const needsSync = (session.players || []).some(p => !p.Player_ID || !p._rowIndex);
     if (needsSync) {
-      refreshSessionData().then(updated => {
-        session = updated || session;
-        populatePlayerDropdown();
-      });
-    } else {
-      populatePlayerDropdown();
+      const updated = await refreshSessionData();
+      if (updated) session = updated;
     }
-  }
+    sel.disabled = false;
+    populatePlayerDropdown();
+  })();
 
   function getPlayerUniqueKey(p, idx) {
     return `${p.Player_ID || "NOID"}::${p._rowIndex || idx}`;
   }
 
-  function populatePlayerDropdown() {
+  function populatePlayerDropdown(preserveRowIndex = null) {
     const sel = document.getElementById("select-player");
     sel.innerHTML = "";
 
@@ -367,6 +369,11 @@
       indexedPlayers.forEach(p => sel.appendChild(makePlayerOption(p)));
     }
 
+    if (preserveRowIndex !== null) {
+      const match = indexedPlayers.find(p => p._rowIndex === preserveRowIndex);
+      if (match) sel.value = match._uniqueKey;
+    }
+
     loadSelectedPlayer();
   }
 
@@ -378,15 +385,12 @@
     return opt;
   }
 
-  function getCurrentPlayer() {
-    const selectedKey = document.getElementById("select-player").value;
-    return (session._indexedPlayers || []).find(item => item._uniqueKey === selectedKey);
-  }
-
   function loadSelectedPlayer() {
-    const p = getCurrentPlayer();
+    const selectedKey = document.getElementById("select-player").value;
+    const p = (session._indexedPlayers || []).find(item => item._uniqueKey === selectedKey);
     if (!p) return;
 
+    activePlayer = p;
     croppedPhotoBase64 = "";
     psaBase64 = "";
     psaMimeType = "";
@@ -510,8 +514,10 @@
   }
 
   async function savePlayerProfile() {
-    const currentPlayer = getCurrentPlayer();
-    if (!currentPlayer) return;
+    if (!activePlayer) return;
+
+    const targetLabel = `${activePlayer.Player_Given_Name} ${activePlayer.Player_Last_Name} (${activePlayer.Player_ID || "Row " + activePlayer._rowIndex})`;
+    if (!confirm(`Save changes to ${targetLabel}?`)) return;
 
     const btn = document.getElementById("btn-save");
     const statusBox = document.getElementById("save-status");
@@ -561,14 +567,15 @@
     btn.textContent = (croppedPhotoBase64 || psaBase64) ? "Uploading Files & Saving..." : "Saving Profile...";
 
     try {
+      const savedRowIndex = activePlayer._rowIndex || 0;
       const res = await fetch(API_URL, {
         method: "POST",
         body: JSON.stringify({
           action: "update_player",
           mobile: session.mobile,
           pin: session.pin,
-          playerId: currentPlayer.Player_ID || "",
-          rowIndex: currentPlayer._rowIndex || 0,
+          playerId: activePlayer.Player_ID || "",
+          rowIndex: savedRowIndex,
           updates: updates,
           photoBase64: croppedPhotoBase64,
           psaBase64: psaBase64,
@@ -581,18 +588,11 @@
         statusBox.className = "error-msg";
         statusBox.textContent = data.message || "Error saving profile.";
       } else {
-        const previousRow = currentPlayer._rowIndex;
         session = await refreshSessionData();
         croppedPhotoBase64 = "";
         psaBase64 = "";
         psaMimeType = "";
-        populatePlayerDropdown();
-
-        const refreshedMatch = (session._indexedPlayers || []).find(p => p._rowIndex === previousRow);
-        if (refreshedMatch) {
-          document.getElementById("select-player").value = refreshedMatch._uniqueKey;
-          loadSelectedPlayer();
-        }
+        populatePlayerDropdown(savedRowIndex);
 
         statusBox.className = "success-msg";
         statusBox.textContent = "Saved! Profile, 1x1 photo, and PSA Birth Certificate updated.";
