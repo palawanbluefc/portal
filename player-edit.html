@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Palawan Blue FC — Edit Player & 1x1 Photo</title>
+  <title>Palawan Blue FC — Edit Player & Documents</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
 <header>
   <h1>Palawan Blue Football Club</h1>
-  <p>Edit Player Profile & 1x1 ID Photo</p>
+  <p>Edit Player Profile & Documents</p>
 </header>
 
 <div class="container">
@@ -29,7 +29,7 @@
     <select id="select-player" style="margin-top:10px;" onchange="loadSelectedPlayer()"></select>
   </div>
 
-  <!-- 1x1 Photo Capture -->
+  <!-- 1. 1x1 Photo Capture -->
   <div class="card">
     <h2>1. Player 1x1 ID Photo</h2>
     <div class="photo-box">
@@ -55,9 +55,9 @@
     </div>
   </div>
 
-  <!-- Player Bio -->
+  <!-- 2. Player Bio & PSA Birth Cert -->
   <div class="card">
-    <h2>2. Player Details (PSA Format)</h2>
+    <h2>2. Player Details & PSA Birth Certificate</h2>
     <label for="f-player-last">Last Name</label>
     <input type="text" id="f-player-last" />
     <div class="row-2">
@@ -118,13 +118,83 @@
     <label for="f-school">School Name</label>
     <input type="text" id="f-school" />
 
+    <div class="row-2">
+      <div>
+        <label for="f-lrn">DepEd LRN (12-Digit)</label>
+        <input type="tel" id="f-lrn" placeholder="e.g., 109482190012" maxlength="12" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="f-pff-id">PFF / FIFA Connect ID (Optional)</label>
+        <input type="text" id="f-pff-id" />
+      </div>
+    </div>
+
     <label for="f-player-email">Player Email (Optional)</label>
     <input type="email" id="f-player-email" />
+
+    <label style="margin-top:14px;">PSA Birth Certificate (Photo or PDF)</label>
+    <div style="background:#F8FAFC; border:1px dashed var(--border); border-radius:8px; padding:12px; text-align:center;">
+      <div id="psa-existing-wrap" class="hidden" style="margin-bottom:8px;">
+        <a id="psa-existing-link" href="#" target="_blank" style="color:var(--blue); font-weight:700; font-size:0.85rem;">View Uploaded PSA Birth Certificate &nearr;</a>
+      </div>
+      <p id="psa-file-label" style="margin:0 0 10px; font-size:0.83rem; color:var(--muted);">Upload or replace PSA Birth Certificate</p>
+      <div class="photo-actions" style="margin-top:0;">
+        <label class="file-btn" style="margin:0; font-size:0.82rem;">
+          Scan / Take Photo
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePsaFile(this)" />
+        </label>
+        <label class="file-btn secondary" style="margin:0; font-size:0.82rem;">
+          Upload PDF / Image
+          <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handlePsaFile(this)" />
+        </label>
+      </div>
+    </div>
   </div>
 
-  <!-- Parent / Guardian -->
+  <!-- 3. Football Profile & Kit Size -->
   <div class="card">
-    <h2>3. Parent / Legal Guardian Details</h2>
+    <h2>3. Football Profile & Kit Size</h2>
+    <div class="row-2">
+      <div>
+        <label for="f-position">Preferred Position</label>
+        <select id="f-position">
+          <option value="Undecided / Grassroots">Undecided / Grassroots</option>
+          <option value="Goalkeeper">Goalkeeper</option>
+          <option value="Defender">Defender</option>
+          <option value="Midfielder">Midfielder</option>
+          <option value="Forward">Forward</option>
+        </select>
+      </div>
+      <div>
+        <label for="f-foot">Dominant Foot</label>
+        <select id="f-foot">
+          <option value="Right">Right</option>
+          <option value="Left">Left</option>
+          <option value="Both">Both</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="f-kit">Philippine Kit / Jersey Size</label>
+    <select id="f-kit">
+      <option value="">-- Select Kit Size --</option>
+      <option value="Kids #10 (Size 4) • 3–4 yrs (3 feet 1 inch – 3 feet 5 inches)">Kids #10 (Size 4) • 3–4 yrs (3 feet 1 inch – 3 feet 5 inches)</option>
+      <option value="Kids #12 (Size 6) • 5–6 yrs (3 feet 6 inches – 3 feet 10 inches)">Kids #12 (Size 6) • 5–6 yrs (3 feet 6 inches – 3 feet 10 inches)</option>
+      <option value="Kids #14 (Size 8) • 7–8 yrs (3 feet 11 inches – 4 feet 3 inches)">Kids #14 (Size 8) • 7–8 yrs (3 feet 11 inches – 4 feet 3 inches)</option>
+      <option value="Kids #16 (Size 10) • 9–10 yrs (4 feet 4 inches – 4 feet 8 inches)">Kids #16 (Size 10) • 9–10 yrs (4 feet 4 inches – 4 feet 8 inches)</option>
+      <option value="Kids #18 (Size 12) • 11–12 yrs (4 feet 9 inches – 5 feet 0 inches)">Kids #18 (Size 12) • 11–12 yrs (4 feet 9 inches – 5 feet 0 inches)</option>
+      <option value="Youth / Teen XS (Asian) • 5 feet 1 inch – 5 feet 3 inches">Youth / Teen XS (Asian) • 5 feet 1 inch – 5 feet 3 inches</option>
+      <option value="Adult Small (Asian S) • 5 feet 4 inches – 5 feet 6 inches">Adult Small (Asian S) • 5 feet 4 inches – 5 feet 6 inches</option>
+      <option value="Adult Medium (Asian M) • 5 feet 7 inches – 5 feet 9 inches">Adult Medium (Asian M) • 5 feet 7 inches – 5 feet 9 inches</option>
+      <option value="Adult Large (Asian L) • 5 feet 10 inches – 6 feet 0 inches">Adult Large (Asian L) • 5 feet 10 inches – 6 feet 0 inches</option>
+      <option value="Adult XL (Asian XL) • Above 6 feet">Adult XL (Asian XL) • Above 6 feet</option>
+    </select>
+    <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 0;">Tip: Philippine sublimation jerseys run snug. If between sizes—or for U14+ girls—choose one size up.</p>
+  </div>
+
+  <!-- 4. Parent / Guardian -->
+  <div class="card">
+    <h2>4. Parent / Legal Guardian Details</h2>
     <label for="f-p1-last">Primary Parent Last Name</label>
     <input type="text" id="f-p1-last" />
     <div class="row-2">
@@ -167,9 +237,9 @@
     <input type="text" id="f-address" />
   </div>
 
-  <!-- Emergency & Medical -->
+  <!-- 5. Emergency & Medical -->
   <div class="card">
-    <h2>4. Emergency Contact & Medical Info</h2>
+    <h2>5. Emergency Contact & Medical Info</h2>
     <label for="f-emerg-name">Emergency Contact Full Name</label>
     <input type="text" id="f-emerg-name" />
     <div class="row-2">
@@ -185,41 +255,59 @@
 
     <div class="row-2">
       <div>
+        <label for="f-blood">Blood Type</label>
+        <select id="f-blood">
+          <option value="Unknown">Unknown</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+        </select>
+      </div>
+      <div>
         <label for="f-allergies">Allergies (Write NO if none)</label>
         <input type="text" id="f-allergies" />
       </div>
+    </div>
+
+    <div class="row-2">
       <div>
         <label for="f-medication">Regular Medication (or NO)</label>
         <input type="text" id="f-medication" />
       </div>
-    </div>
-
-    <div class="row-2">
       <div>
         <label for="f-special">Special Needs (or NO)</label>
         <input type="text" id="f-special" />
       </div>
+    </div>
+
+    <div class="row-2">
       <div>
         <label for="f-disability">Disability / Access Needs (or NO)</label>
         <input type="text" id="f-disability" />
+      </div>
+      <div>
+        <label for="f-doc-name">Doctor's Name (Optional)</label>
+        <input type="text" id="f-doc-name" />
       </div>
     </div>
 
     <div class="row-2">
       <div>
-        <label for="f-doc-name">Doctor's Name (Optional)</label>
-        <input type="text" id="f-doc-name" />
-      </div>
-      <div>
         <label for="f-doc-contact">Doctor's Contact (Optional)</label>
         <input type="tel" id="f-doc-contact" inputmode="numeric" />
       </div>
+      <div>
+        <label for="f-med-notes">Other Medical Notes (Optional)</label>
+        <input type="text" id="f-med-notes" />
+      </div>
     </div>
 
-    <label for="f-med-notes">Other Medical Notes (Optional)</label>
-    <input type="text" id="f-med-notes" />
-
-    <button id="btn-save" class="btn btn-success" onclick="savePlayerProfile()">Save Profile & 1x1 Photo</button>
+    <button id="btn-save" class="btn btn-success" onclick="savePlayerProfile()">Save Profile & Documents</button>
     <div id="save-status" class="hidden"></div>
   </div>
 
@@ -229,6 +317,8 @@
 <script>
   let session = requireAuth();
   let croppedPhotoBase64 = "";
+  let psaBase64 = "";
+  let psaMimeType = "";
 
   if (session) {
     populatePlayerDropdown();
@@ -271,8 +361,11 @@
     if (!p) return;
 
     croppedPhotoBase64 = "";
+    psaBase64 = "";
+    psaMimeType = "";
     document.getElementById("save-status").classList.add("hidden");
     document.getElementById("badge-player-id").textContent = p.Player_ID || "";
+    document.getElementById("psa-file-label").textContent = "Upload or replace PSA Birth Certificate";
 
     const previewImg = document.getElementById("photo-preview");
     const placeholder = document.getElementById("photo-placeholder");
@@ -285,6 +378,14 @@
       placeholder.classList.remove("hidden");
     }
 
+    const psaWrap = document.getElementById("psa-existing-wrap");
+    if (p.PSA_Birth_Cert_URL) {
+      document.getElementById("psa-existing-link").href = p.PSA_Birth_Cert_URL;
+      psaWrap.classList.remove("hidden");
+    } else {
+      psaWrap.classList.add("hidden");
+    }
+
     document.getElementById("f-player-last").value = p.Player_Last_Name || "";
     document.getElementById("f-player-given").value = p.Player_Given_Name || "";
     document.getElementById("f-player-middle").value = p.Player_Middle_Name || "";
@@ -295,7 +396,13 @@
     document.getElementById("f-nationality").value = p.Nationality || "Filipino";
     document.getElementById("f-player-mobile").value = p.Player_Mobile || "";
     document.getElementById("f-school").value = p.School_Name || "";
+    document.getElementById("f-lrn").value = p.LRN || "";
+    document.getElementById("f-pff-id").value = p.PFF_ID || "";
     document.getElementById("f-player-email").value = p.Player_Email || "";
+
+    document.getElementById("f-position").value = p.Preferred_Position || "Undecided / Grassroots";
+    document.getElementById("f-foot").value = p.Dominant_Foot || "Right";
+    document.getElementById("f-kit").value = p.Kit_Size || "";
 
     document.getElementById("f-p1-last").value = p.Parent1_Last_Name || "";
     document.getElementById("f-p1-given").value = p.Parent1_Given_Name || "";
@@ -313,6 +420,7 @@
     document.getElementById("f-emerg-mobile").value = p.Emergency_Mobile || "";
     document.getElementById("f-emerg-email").value = p.Emergency_Email || "";
 
+    document.getElementById("f-blood").value = p.Blood_Type || "Unknown";
     document.getElementById("f-allergies").value = p.Medical_Allergies || "NO";
     document.getElementById("f-medication").value = p.Medical_Medication || "NO";
     document.getElementById("f-special").value = p.Medical_Special_Needs || "NO";
@@ -333,6 +441,47 @@
     });
   }
 
+  function handlePsaFile(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const label = document.getElementById("psa-file-label");
+
+    if (file.type === "application/pdf") {
+      if (file.size > 5 * 1024 * 1024) {
+        alert("PDF is larger than 5 MB. Please upload a smaller PDF or take a clear photo instead.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        psaBase64 = e.target.result;
+        psaMimeType = "application/pdf";
+        label.innerHTML = `<strong style="color:var(--success);">Selected PDF:</strong> ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          psaBase64 = canvas.toDataURL("image/jpeg", 0.85);
+          psaMimeType = "image/jpeg";
+          label.innerHTML = `<strong style="color:var(--success);">Photo Ready:</strong> ${file.name}`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   async function savePlayerProfile() {
     const selectedId = document.getElementById("select-player").value;
     const btn = document.getElementById("btn-save");
@@ -349,8 +498,13 @@
       Jersey_Number: document.getElementById("f-jersey").value.trim(),
       Nationality: document.getElementById("f-nationality").value.trim(),
       School_Name: document.getElementById("f-school").value.trim(),
+      LRN: document.getElementById("f-lrn").value.trim(),
+      PFF_ID: document.getElementById("f-pff-id").value.trim(),
       Player_Mobile: document.getElementById("f-player-mobile").value.trim(),
       Player_Email: document.getElementById("f-player-email").value.trim(),
+      Preferred_Position: document.getElementById("f-position").value,
+      Dominant_Foot: document.getElementById("f-foot").value,
+      Kit_Size: document.getElementById("f-kit").value,
       Parent1_Last_Name: document.getElementById("f-p1-last").value.trim(),
       Parent1_Given_Name: document.getElementById("f-p1-given").value.trim(),
       Parent1_Middle_Name: document.getElementById("f-p1-middle").value.trim(),
@@ -364,6 +518,7 @@
       Emergency_Name: document.getElementById("f-emerg-name").value.trim(),
       Emergency_Mobile: document.getElementById("f-emerg-mobile").value.trim(),
       Emergency_Email: document.getElementById("f-emerg-email").value.trim(),
+      Blood_Type: document.getElementById("f-blood").value,
       Medical_Allergies: document.getElementById("f-allergies").value.trim() || "NO",
       Medical_Medication: document.getElementById("f-medication").value.trim() || "NO",
       Medical_Special_Needs: document.getElementById("f-special").value.trim() || "NO",
@@ -374,7 +529,7 @@
     };
 
     btn.disabled = true;
-    btn.textContent = croppedPhotoBase64 ? "Uploading 1x1 Photo & Saving..." : "Saving Profile...";
+    btn.textContent = (croppedPhotoBase64 || psaBase64) ? "Uploading Files & Saving..." : "Saving Profile...";
 
     try {
       const res = await fetch(API_URL, {
@@ -385,7 +540,9 @@
           pin: session.pin,
           playerId: selectedId,
           updates: updates,
-          photoBase64: croppedPhotoBase64
+          photoBase64: croppedPhotoBase64,
+          psaBase64: psaBase64,
+          psaMimeType: psaMimeType
         })
       });
       const data = await res.json();
@@ -396,11 +553,13 @@
       } else {
         session = await refreshSessionData();
         croppedPhotoBase64 = "";
+        psaBase64 = "";
+        psaMimeType = "";
         populatePlayerDropdown();
         document.getElementById("select-player").value = selectedId;
 
         statusBox.className = "success-msg";
-        statusBox.textContent = "Saved! Profile and 1x1 ID photo updated.";
+        statusBox.textContent = "Saved! Profile, 1x1 photo, and PSA Birth Certificate updated.";
       }
       statusBox.classList.remove("hidden");
     } catch (e) {
@@ -409,7 +568,7 @@
       statusBox.classList.remove("hidden");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Save Profile & 1x1 Photo";
+      btn.textContent = "Save Profile & Documents";
     }
   }
 </script>
