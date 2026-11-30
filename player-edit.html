@@ -59,15 +59,15 @@
   <div class="card">
     <h2>2. Player Details & PSA Birth Certificate</h2>
     <label for="f-player-last">Last Name</label>
-    <input type="text" id="f-player-last" />
+    <input type="text" id="f-player-last" onblur="this.value = toProperName(this.value)" />
     <div class="row-2">
       <div>
         <label for="f-player-given">Given Name(s)</label>
-        <input type="text" id="f-player-given" />
+        <input type="text" id="f-player-given" onblur="this.value = toProperName(this.value)" />
       </div>
       <div>
-        <label for="f-player-middle">Middle Name</label>
-        <input type="text" id="f-player-middle" />
+        <label for="f-player-middle">Middle Name (Leave blank if none)</label>
+        <input type="text" id="f-player-middle" onblur="this.value = toProperName(this.value, true)" />
       </div>
     </div>
 
@@ -107,7 +107,7 @@
     <div class="row-2">
       <div>
         <label for="f-nationality">Nationality</label>
-        <input type="text" id="f-nationality" />
+        <input type="text" id="f-nationality" onblur="this.value = toProperName(this.value)" />
       </div>
       <div>
         <label for="f-player-mobile">Player Mobile (Optional)</label>
@@ -115,8 +115,9 @@
       </div>
     </div>
 
-    <label for="f-school">School Name</label>
-    <input type="text" id="f-school" />
+    <label for="f-school">School Name (Start typing to select from list)</label>
+    <input type="text" id="f-school" list="ppc-schools" placeholder="Type or select Puerto Princesa school..." onblur="this.value = toProperPhrase(this.value)" />
+    <datalist id="ppc-schools"></datalist>
 
     <div class="row-2">
       <div>
@@ -196,15 +197,15 @@
   <div class="card">
     <h2>4. Parent / Legal Guardian Details</h2>
     <label for="f-p1-last">Primary Parent Last Name</label>
-    <input type="text" id="f-p1-last" />
+    <input type="text" id="f-p1-last" onblur="this.value = toProperName(this.value)" />
     <div class="row-2">
       <div>
         <label for="f-p1-given">Given Name(s)</label>
-        <input type="text" id="f-p1-given" />
+        <input type="text" id="f-p1-given" onblur="this.value = toProperName(this.value)" />
       </div>
       <div>
         <label for="f-p1-middle">Middle Name</label>
-        <input type="text" id="f-p1-middle" />
+        <input type="text" id="f-p1-middle" onblur="this.value = toProperName(this.value, true)" />
       </div>
     </div>
 
@@ -227,21 +228,21 @@
     <input type="email" id="f-p1-email" />
 
     <label style="margin-top:16px; color:var(--muted);">Second Parent / Guardian (Optional)</label>
-    <input type="text" id="f-p2-last" placeholder="Last Name" style="margin-bottom:8px;" />
+    <input type="text" id="f-p2-last" placeholder="Last Name" style="margin-bottom:8px;" onblur="this.value = toProperName(this.value)" />
     <div class="row-2">
-      <input type="text" id="f-p2-given" placeholder="Given Name(s)" />
-      <input type="text" id="f-p2-middle" placeholder="Middle Name" />
+      <input type="text" id="f-p2-given" placeholder="Given Name(s)" onblur="this.value = toProperName(this.value)" />
+      <input type="text" id="f-p2-middle" placeholder="Middle Name" onblur="this.value = toProperName(this.value, true)" />
     </div>
 
     <label for="f-address">Home Address</label>
-    <input type="text" id="f-address" />
+    <input type="text" id="f-address" onblur="this.value = toProperPhrase(this.value)" />
   </div>
 
   <!-- 5. Emergency & Medical -->
   <div class="card">
     <h2>5. Emergency Contact & Medical Info</h2>
     <label for="f-emerg-name">Emergency Contact Full Name</label>
-    <input type="text" id="f-emerg-name" />
+    <input type="text" id="f-emerg-name" onblur="this.value = toProperName(this.value)" />
     <div class="row-2">
       <div>
         <label for="f-emerg-mobile">Emergency Mobile No.</label>
@@ -292,7 +293,7 @@
       </div>
       <div>
         <label for="f-doc-name">Doctor's Name (Optional)</label>
-        <input type="text" id="f-doc-name" />
+        <input type="text" id="f-doc-name" onblur="this.value = toProperName(this.value)" />
       </div>
     </div>
 
@@ -315,6 +316,8 @@
 
 <script src="app.js"></script>
 <script>
+  loadSchoolsDatalist("ppc-schools");
+
   let session = requireAuth();
   let croppedPhotoBase64 = "";
   let psaBase64 = "";
@@ -489,41 +492,41 @@
     statusBox.classList.add("hidden");
 
     const updates = {
-      Player_Last_Name: document.getElementById("f-player-last").value.trim(),
-      Player_Given_Name: document.getElementById("f-player-given").value.trim(),
-      Player_Middle_Name: document.getElementById("f-player-middle").value.trim(),
+      Player_Last_Name: toProperName(document.getElementById("f-player-last").value),
+      Player_Given_Name: toProperName(document.getElementById("f-player-given").value),
+      Player_Middle_Name: toProperName(document.getElementById("f-player-middle").value, true),
       Birthdate: document.getElementById("f-birthdate").value.trim(),
       Gender: document.getElementById("f-gender").value,
       Age_Group: document.getElementById("f-age-group").value,
       Jersey_Number: document.getElementById("f-jersey").value.trim(),
-      Nationality: document.getElementById("f-nationality").value.trim(),
-      School_Name: document.getElementById("f-school").value.trim(),
+      Nationality: toProperName(document.getElementById("f-nationality").value) || "Filipino",
+      School_Name: toProperPhrase(document.getElementById("f-school").value),
       LRN: document.getElementById("f-lrn").value.trim(),
       PFF_ID: document.getElementById("f-pff-id").value.trim(),
       Player_Mobile: document.getElementById("f-player-mobile").value.trim(),
-      Player_Email: document.getElementById("f-player-email").value.trim(),
+      Player_Email: document.getElementById("f-player-email").value.trim().toLowerCase(),
       Preferred_Position: document.getElementById("f-position").value,
       Dominant_Foot: document.getElementById("f-foot").value,
       Kit_Size: document.getElementById("f-kit").value,
-      Parent1_Last_Name: document.getElementById("f-p1-last").value.trim(),
-      Parent1_Given_Name: document.getElementById("f-p1-given").value.trim(),
-      Parent1_Middle_Name: document.getElementById("f-p1-middle").value.trim(),
+      Parent1_Last_Name: toProperName(document.getElementById("f-p1-last").value),
+      Parent1_Given_Name: toProperName(document.getElementById("f-p1-given").value),
+      Parent1_Middle_Name: toProperName(document.getElementById("f-p1-middle").value, true),
       Parent1_Relationship: document.getElementById("f-p1-rel").value,
       Parent1_Mobile: document.getElementById("f-p1-mobile").value.trim(),
-      Parent1_Email: document.getElementById("f-p1-email").value.trim(),
-      Parent2_Last_Name: document.getElementById("f-p2-last").value.trim(),
-      Parent2_Given_Name: document.getElementById("f-p2-given").value.trim(),
-      Parent2_Middle_Name: document.getElementById("f-p2-middle").value.trim(),
-      Home_Address: document.getElementById("f-address").value.trim(),
-      Emergency_Name: document.getElementById("f-emerg-name").value.trim(),
+      Parent1_Email: document.getElementById("f-p1-email").value.trim().toLowerCase(),
+      Parent2_Last_Name: toProperName(document.getElementById("f-p2-last").value),
+      Parent2_Given_Name: toProperName(document.getElementById("f-p2-given").value),
+      Parent2_Middle_Name: toProperName(document.getElementById("f-p2-middle").value, true),
+      Home_Address: toProperPhrase(document.getElementById("f-address").value),
+      Emergency_Name: toProperName(document.getElementById("f-emerg-name").value),
       Emergency_Mobile: document.getElementById("f-emerg-mobile").value.trim(),
-      Emergency_Email: document.getElementById("f-emerg-email").value.trim(),
+      Emergency_Email: document.getElementById("f-emerg-email").value.trim().toLowerCase(),
       Blood_Type: document.getElementById("f-blood").value,
       Medical_Allergies: document.getElementById("f-allergies").value.trim() || "NO",
       Medical_Medication: document.getElementById("f-medication").value.trim() || "NO",
       Medical_Special_Needs: document.getElementById("f-special").value.trim() || "NO",
       Medical_Disability: document.getElementById("f-disability").value.trim() || "NO",
-      Doctor_Name: document.getElementById("f-doc-name").value.trim(),
+      Doctor_Name: toProperName(document.getElementById("f-doc-name").value),
       Doctor_Contact: document.getElementById("f-doc-contact").value.trim(),
       Medical_Other_Notes: document.getElementById("f-med-notes").value.trim()
     };
