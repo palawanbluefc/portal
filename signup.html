@@ -108,11 +108,78 @@
 
     <label for="s-school">School Name</label>
     <input type="text" id="s-school" />
+
+    <div class="row-2">
+      <div>
+        <label for="s-lrn">DepEd LRN (12-Digit)</label>
+        <input type="tel" id="s-lrn" placeholder="e.g., 109482190012" maxlength="12" inputmode="numeric" />
+      </div>
+      <div>
+        <label for="s-pff-id">PFF / FIFA Connect ID (Optional)</label>
+        <input type="text" id="s-pff-id" placeholder="Leave blank if none" />
+      </div>
+    </div>
+
+    <label style="margin-top:14px;">PSA Birth Certificate (Photo or PDF)</label>
+    <div style="background:#F8FAFC; border:1px dashed var(--border); border-radius:8px; padding:12px; text-align:center;">
+      <p id="psa-file-label" style="margin:0 0 10px; font-size:0.83rem; color:var(--muted);">No file selected yet (take a clear photo or upload PDF/image)</p>
+      <div class="photo-actions" style="margin-top:0;">
+        <label class="file-btn" style="margin:0; font-size:0.82rem;">
+          Scan / Take Photo
+          <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePsaFile(this)" />
+        </label>
+        <label class="file-btn secondary" style="margin:0; font-size:0.82rem;">
+          Upload PDF / Image
+          <input type="file" accept="image/*,application/pdf" class="hidden" onchange="handlePsaFile(this)" />
+        </label>
+      </div>
+    </div>
   </div>
 
-  <!-- 3. PARENT & LOGIN PIN -->
+  <!-- 3. FOOTBALL PROFILE & KIT SIZE -->
   <div class="card">
-    <h2>3. Parent / Guardian & Login PIN</h2>
+    <h2>3. Football Profile & Kit Size</h2>
+    <div class="row-2">
+      <div>
+        <label for="s-position">Preferred Position</label>
+        <select id="s-position">
+          <option value="Undecided / Grassroots" selected>Undecided / Grassroots</option>
+          <option value="Goalkeeper">Goalkeeper</option>
+          <option value="Defender">Defender</option>
+          <option value="Midfielder">Midfielder</option>
+          <option value="Forward">Forward</option>
+        </select>
+      </div>
+      <div>
+        <label for="s-foot">Dominant Foot</label>
+        <select id="s-foot">
+          <option value="Right" selected>Right</option>
+          <option value="Left">Left</option>
+          <option value="Both">Both</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="s-kit">Philippine Kit / Jersey Size</label>
+    <select id="s-kit">
+      <option value="">-- Select Kit Size --</option>
+      <option value="Kids #10 (Size 4) • 3–4 yrs (3 feet 1 inch – 3 feet 5 inches)">Kids #10 (Size 4) • 3–4 yrs (3 feet 1 inch – 3 feet 5 inches)</option>
+      <option value="Kids #12 (Size 6) • 5–6 yrs (3 feet 6 inches – 3 feet 10 inches)">Kids #12 (Size 6) • 5–6 yrs (3 feet 6 inches – 3 feet 10 inches)</option>
+      <option value="Kids #14 (Size 8) • 7–8 yrs (3 feet 11 inches – 4 feet 3 inches)">Kids #14 (Size 8) • 7–8 yrs (3 feet 11 inches – 4 feet 3 inches)</option>
+      <option value="Kids #16 (Size 10) • 9–10 yrs (4 feet 4 inches – 4 feet 8 inches)">Kids #16 (Size 10) • 9–10 yrs (4 feet 4 inches – 4 feet 8 inches)</option>
+      <option value="Kids #18 (Size 12) • 11–12 yrs (4 feet 9 inches – 5 feet 0 inches)">Kids #18 (Size 12) • 11–12 yrs (4 feet 9 inches – 5 feet 0 inches)</option>
+      <option value="Youth / Teen XS (Asian) • 5 feet 1 inch – 5 feet 3 inches">Youth / Teen XS (Asian) • 5 feet 1 inch – 5 feet 3 inches</option>
+      <option value="Adult Small (Asian S) • 5 feet 4 inches – 5 feet 6 inches">Adult Small (Asian S) • 5 feet 4 inches – 5 feet 6 inches</option>
+      <option value="Adult Medium (Asian M) • 5 feet 7 inches – 5 feet 9 inches">Adult Medium (Asian M) • 5 feet 7 inches – 5 feet 9 inches</option>
+      <option value="Adult Large (Asian L) • 5 feet 10 inches – 6 feet 0 inches">Adult Large (Asian L) • 5 feet 10 inches – 6 feet 0 inches</option>
+      <option value="Adult XL (Asian XL) • Above 6 feet">Adult XL (Asian XL) • Above 6 feet</option>
+    </select>
+    <p style="font-size:0.78rem; color:var(--muted); margin:6px 0 0;">Tip: Philippine sublimation jerseys run snug. If between sizes—or for U14+ girls—choose one size up.</p>
+  </div>
+
+  <!-- 4. PARENT & LOGIN PIN -->
+  <div class="card">
+    <h2>4. Parent / Guardian & Login PIN</h2>
     <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Use the same mobile number and 4-digit PIN if registering siblings so all your children appear under one login.</p>
 
     <label for="s-p1-last">Parent Last Name *</label>
@@ -158,9 +225,9 @@
     <input type="text" id="s-address" placeholder="Barangay, City/Municipality, Palawan" />
   </div>
 
-  <!-- 4. EMERGENCY & MEDICAL -->
+  <!-- 5. EMERGENCY, MEDICAL & CONSENT -->
   <div class="card">
-    <h2>4. Emergency Contact & Medical Notes</h2>
+    <h2>5. Emergency Contact & Medical Notes</h2>
     <div class="row-2">
       <div>
         <label for="s-emerg-name">Emergency Contact Name</label>
@@ -174,13 +241,33 @@
 
     <div class="row-2">
       <div>
+        <label for="s-blood">Blood Type</label>
+        <select id="s-blood">
+          <option value="Unknown" selected>Unknown</option>
+          <option value="O+">O+</option>
+          <option value="O-">O-</option>
+          <option value="A+">A+</option>
+          <option value="A-">A-</option>
+          <option value="B+">B+</option>
+          <option value="B-">B-</option>
+          <option value="AB+">AB+</option>
+          <option value="AB-">AB-</option>
+        </select>
+      </div>
+      <div>
         <label for="s-allergies">Allergies (or NO)</label>
         <input type="text" id="s-allergies" value="NO" />
       </div>
-      <div>
-        <label for="s-meds">Medication (or NO)</label>
-        <input type="text" id="s-meds" value="NO" />
-      </div>
+    </div>
+
+    <label for="s-meds">Regular Medication (or NO)</label>
+    <input type="text" id="s-meds" value="NO" />
+
+    <div style="display:flex; align-items:flex-start; gap:10px; margin-top:14px; padding:10px; background:#F8FAFC; border:1px solid var(--border); border-radius:8px;">
+      <input type="checkbox" id="s-privacy" style="width:20px; height:20px; margin-top:2px; accent-color:var(--navy);" />
+      <label for="s-privacy" style="margin:0; font-weight:500; font-size:0.83rem; line-height:1.4;">
+        <strong>Data Privacy Consent (RA 10173):</strong> I consent to Palawan Blue FC securely storing my child's profile, 1x1 photo, and PSA birth certificate for club roster and tournament registration purposes.
+      </label>
     </div>
 
     <button id="btn-submit" class="btn btn-success" onclick="submitSignup()">Complete Player Registration</button>
@@ -194,7 +281,6 @@
   const session = getSession();
   if (session) {
     document.getElementById("back-link").href = "dashboard.html";
-    // Pre-fill parent details if logged-in parent is adding a sibling
     const ownChild = (session.players || []).find(p => p.isOwnChild);
     if (ownChild) {
       document.getElementById("s-p1-last").value = ownChild.Parent1_Last_Name || "";
@@ -211,6 +297,8 @@
   }
 
   let croppedBase64 = "";
+  let psaBase64 = "";
+  let psaMimeType = "";
 
   function handlePhoto(input) {
     if (!input.files || !input.files[0]) return;
@@ -223,10 +311,58 @@
     });
   }
 
+  function handlePsaFile(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const label = document.getElementById("psa-file-label");
+
+    if (file.type === "application/pdf") {
+      if (file.size > 5 * 1024 * 1024) {
+        alert("PDF is larger than 5 MB. Please upload a smaller PDF or take a clear photo instead.");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        psaBase64 = e.target.result;
+        psaMimeType = "application/pdf";
+        label.innerHTML = `<strong style="color:var(--success);">Selected PDF:</strong> ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1600;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          psaBase64 = canvas.toDataURL("image/jpeg", 0.85);
+          psaMimeType = "image/jpeg";
+          label.innerHTML = `<strong style="color:var(--success);">Photo Ready:</strong> ${file.name}`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+
   async function submitSignup() {
     const btn = document.getElementById("btn-submit");
     const statusBox = document.getElementById("signup-status");
     statusBox.classList.add("hidden");
+
+    if (!document.getElementById("s-privacy").checked) {
+      statusBox.className = "error-msg";
+      statusBox.textContent = "Please check the Data Privacy Consent box before completing registration.";
+      statusBox.classList.remove("hidden");
+      return;
+    }
 
     const playerPayload = {
       Player_Last_Name: document.getElementById("s-last").value.trim(),
@@ -239,6 +375,11 @@
       Nationality: document.getElementById("s-nationality").value.trim(),
       Player_Mobile: document.getElementById("s-player-mobile").value.trim(),
       School_Name: document.getElementById("s-school").value.trim(),
+      LRN: document.getElementById("s-lrn").value.trim(),
+      PFF_ID: document.getElementById("s-pff-id").value.trim(),
+      Preferred_Position: document.getElementById("s-position").value,
+      Dominant_Foot: document.getElementById("s-foot").value,
+      Kit_Size: document.getElementById("s-kit").value,
       Parent1_Last_Name: document.getElementById("s-p1-last").value.trim(),
       Parent1_Given_Name: document.getElementById("s-p1-given").value.trim(),
       Parent1_Middle_Name: document.getElementById("s-p1-middle").value.trim(),
@@ -250,12 +391,14 @@
       Home_Address: document.getElementById("s-address").value.trim(),
       Emergency_Name: document.getElementById("s-emerg-name").value.trim(),
       Emergency_Mobile: document.getElementById("s-emerg-mobile").value.trim(),
+      Blood_Type: document.getElementById("s-blood").value,
       Medical_Allergies: document.getElementById("s-allergies").value.trim() || "NO",
-      Medical_Medication: document.getElementById("s-meds").value.trim() || "NO"
+      Medical_Medication: document.getElementById("s-meds").value.trim() || "NO",
+      Data_Privacy_Consent: "Yes"
     };
 
     btn.disabled = true;
-    btn.textContent = croppedBase64 ? "Uploading 1x1 Photo & Registering..." : "Registering Player...";
+    btn.textContent = (croppedBase64 || psaBase64) ? "Uploading Files & Registering..." : "Registering Player...";
 
     try {
       const res = await fetch(API_URL, {
@@ -263,7 +406,9 @@
         body: JSON.stringify({
           action: "signup_player",
           player: playerPayload,
-          photoBase64: croppedBase64
+          photoBase64: croppedBase64,
+          psaBase64: psaBase64,
+          psaMimeType: psaMimeType
         })
       });
       const data = await res.json();
