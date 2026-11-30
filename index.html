@@ -64,7 +64,7 @@
         errBox.textContent = data.message || "Invalid login credentials.";
         errBox.classList.remove("hidden");
       } else {
-        saveSession({ mobile, pin, user: data.user, players: data.players });
+        saveSession({ mobile, pin, user: data.user, players: data.players, schools: data.schools || [] });
         window.location.href = "dashboard.html";
       }
     } catch (e) {
