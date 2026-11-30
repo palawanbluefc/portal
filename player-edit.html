@@ -324,15 +324,34 @@
   let psaMimeType = "";
 
   if (session) {
-    populatePlayerDropdown();
+    // If any cached player in sessionStorage is missing Player_ID or _rowIndex, refresh once
+    const needsSync = (session.players || []).some(p => !p.Player_ID || !p._rowIndex);
+    if (needsSync) {
+      refreshSessionData().then(updated => {
+        session = updated || session;
+        populatePlayerDropdown();
+      });
+    } else {
+      populatePlayerDropdown();
+    }
+  }
+
+  function getPlayerUniqueKey(p, idx) {
+    return `${p.Player_ID || "NOID"}::${p._rowIndex || idx}`;
   }
 
   function populatePlayerDropdown() {
     const sel = document.getElementById("select-player");
     sel.innerHTML = "";
 
-    const ownKids = session.players.filter(p => p.isOwnChild);
-    const otherKids = session.players.filter(p => !p.isOwnChild);
+    const indexedPlayers = session.players.map((p, idx) => ({
+      ...p,
+      _uniqueKey: getPlayerUniqueKey(p, idx)
+    }));
+    session._indexedPlayers = indexedPlayers;
+
+    const ownKids = indexedPlayers.filter(p => p.isOwnChild);
+    const otherKids = indexedPlayers.filter(p => !p.isOwnChild);
 
     if (ownKids.length > 0 && otherKids.length > 0) {
       const grpOwn = document.createElement("optgroup");
@@ -345,7 +364,7 @@
       otherKids.forEach(p => grpAll.appendChild(makePlayerOption(p)));
       sel.appendChild(grpAll);
     } else {
-      session.players.forEach(p => sel.appendChild(makePlayerOption(p)));
+      indexedPlayers.forEach(p => sel.appendChild(makePlayerOption(p)));
     }
 
     loadSelectedPlayer();
@@ -353,21 +372,26 @@
 
   function makePlayerOption(p) {
     const opt = document.createElement("option");
-    opt.value = p.Player_ID;
-    opt.textContent = `${p.Player_Last_Name}, ${p.Player_Given_Name} (${p.Player_ID} • ${p.Age_Group})`;
+    opt.value = p._uniqueKey;
+    const idLabel = p.Player_ID ? `${p.Player_ID} • ` : "";
+    opt.textContent = `${p.Player_Last_Name}, ${p.Player_Given_Name} (${idLabel}${p.Age_Group})`;
     return opt;
   }
 
+  function getCurrentPlayer() {
+    const selectedKey = document.getElementById("select-player").value;
+    return (session._indexedPlayers || []).find(item => item._uniqueKey === selectedKey);
+  }
+
   function loadSelectedPlayer() {
-    const selectedId = document.getElementById("select-player").value;
-    const p = session.players.find(item => item.Player_ID === selectedId);
+    const p = getCurrentPlayer();
     if (!p) return;
 
     croppedPhotoBase64 = "";
     psaBase64 = "";
     psaMimeType = "";
     document.getElementById("save-status").classList.add("hidden");
-    document.getElementById("badge-player-id").textContent = p.Player_ID || "";
+    document.getElementById("badge-player-id").textContent = p.Player_ID || `Row ${p._rowIndex || ""}`;
     document.getElementById("psa-file-label").textContent = "Upload or replace PSA Birth Certificate";
 
     const previewImg = document.getElementById("photo-preview");
@@ -486,7 +510,9 @@
   }
 
   async function savePlayerProfile() {
-    const selectedId = document.getElementById("select-player").value;
+    const currentPlayer = getCurrentPlayer();
+    if (!currentPlayer) return;
+
     const btn = document.getElementById("btn-save");
     const statusBox = document.getElementById("save-status");
     statusBox.classList.add("hidden");
@@ -541,7 +567,8 @@
           action: "update_player",
           mobile: session.mobile,
           pin: session.pin,
-          playerId: selectedId,
+          playerId: currentPlayer.Player_ID || "",
+          rowIndex: currentPlayer._rowIndex || 0,
           updates: updates,
           photoBase64: croppedPhotoBase64,
           psaBase64: psaBase64,
@@ -554,12 +581,18 @@
         statusBox.className = "error-msg";
         statusBox.textContent = data.message || "Error saving profile.";
       } else {
+        const previousRow = currentPlayer._rowIndex;
         session = await refreshSessionData();
         croppedPhotoBase64 = "";
         psaBase64 = "";
         psaMimeType = "";
         populatePlayerDropdown();
-        document.getElementById("select-player").value = selectedId;
+
+        const refreshedMatch = (session._indexedPlayers || []).find(p => p._rowIndex === previousRow);
+        if (refreshedMatch) {
+          document.getElementById("select-player").value = refreshedMatch._uniqueKey;
+          loadSelectedPlayer();
+        }
 
         statusBox.className = "success-msg";
         statusBox.textContent = "Saved! Profile, 1x1 photo, and PSA Birth Certificate updated.";
