@@ -49,16 +49,16 @@
   <div class="card">
     <h2>2. Player Information (PSA Format)</h2>
     <label for="s-last">Player Last Name *</label>
-    <input type="text" id="s-last" required />
+    <input type="text" id="s-last" onblur="this.value = toProperName(this.value)" required />
 
     <div class="row-2">
       <div>
         <label for="s-given">Given Name(s) *</label>
-        <input type="text" id="s-given" required />
+        <input type="text" id="s-given" onblur="this.value = toProperName(this.value)" required />
       </div>
       <div>
-        <label for="s-middle">Middle Name</label>
-        <input type="text" id="s-middle" />
+        <label for="s-middle">Middle Name (Leave blank if none)</label>
+        <input type="text" id="s-middle" onblur="this.value = toProperName(this.value, true)" />
       </div>
     </div>
 
@@ -98,7 +98,7 @@
     <div class="row-2">
       <div>
         <label for="s-nationality">Nationality</label>
-        <input type="text" id="s-nationality" value="Filipino" />
+        <input type="text" id="s-nationality" value="Filipino" onblur="this.value = toProperName(this.value)" />
       </div>
       <div>
         <label for="s-player-mobile">Player Mobile (Optional)</label>
@@ -106,8 +106,9 @@
       </div>
     </div>
 
-    <label for="s-school">School Name</label>
-    <input type="text" id="s-school" />
+    <label for="s-school">School Name (Start typing to select from list)</label>
+    <input type="text" id="s-school" list="ppc-schools" placeholder="Type or select Puerto Princesa school..." onblur="this.value = toProperPhrase(this.value)" />
+    <datalist id="ppc-schools"></datalist>
 
     <div class="row-2">
       <div>
@@ -183,15 +184,15 @@
     <p style="font-size:0.82rem; color:var(--muted); margin-top:0;">Use the same mobile number and 4-digit PIN if registering siblings so all your children appear under one login.</p>
 
     <label for="s-p1-last">Parent Last Name *</label>
-    <input type="text" id="s-p1-last" />
+    <input type="text" id="s-p1-last" onblur="this.value = toProperName(this.value)" />
     <div class="row-2">
       <div>
         <label for="s-p1-given">Given Name(s) *</label>
-        <input type="text" id="s-p1-given" />
+        <input type="text" id="s-p1-given" onblur="this.value = toProperName(this.value)" />
       </div>
       <div>
         <label for="s-p1-middle">Middle Name</label>
-        <input type="text" id="s-p1-middle" />
+        <input type="text" id="s-p1-middle" onblur="this.value = toProperName(this.value, true)" />
       </div>
     </div>
 
@@ -222,7 +223,7 @@
     </div>
 
     <label for="s-address">Home Address</label>
-    <input type="text" id="s-address" placeholder="Barangay, City/Municipality, Palawan" />
+    <input type="text" id="s-address" placeholder="Barangay, City/Municipality, Palawan" onblur="this.value = toProperPhrase(this.value)" />
   </div>
 
   <!-- 5. EMERGENCY, MEDICAL & CONSENT -->
@@ -231,7 +232,7 @@
     <div class="row-2">
       <div>
         <label for="s-emerg-name">Emergency Contact Name</label>
-        <input type="text" id="s-emerg-name" />
+        <input type="text" id="s-emerg-name" onblur="this.value = toProperName(this.value)" />
       </div>
       <div>
         <label for="s-emerg-mobile">Emergency Mobile No.</label>
@@ -278,6 +279,8 @@
 
 <script src="app.js"></script>
 <script>
+  loadSchoolsDatalist("ppc-schools");
+
   const session = getSession();
   if (session) {
     document.getElementById("back-link").href = "dashboard.html";
@@ -365,31 +368,31 @@
     }
 
     const playerPayload = {
-      Player_Last_Name: document.getElementById("s-last").value.trim(),
-      Player_Given_Name: document.getElementById("s-given").value.trim(),
-      Player_Middle_Name: document.getElementById("s-middle").value.trim(),
+      Player_Last_Name: toProperName(document.getElementById("s-last").value),
+      Player_Given_Name: toProperName(document.getElementById("s-given").value),
+      Player_Middle_Name: toProperName(document.getElementById("s-middle").value, true),
       Birthdate: document.getElementById("s-birthdate").value.trim(),
       Gender: document.getElementById("s-gender").value,
       Age_Group: document.getElementById("s-age").value,
       Jersey_Number: document.getElementById("s-jersey").value.trim(),
-      Nationality: document.getElementById("s-nationality").value.trim(),
+      Nationality: toProperName(document.getElementById("s-nationality").value) || "Filipino",
       Player_Mobile: document.getElementById("s-player-mobile").value.trim(),
-      School_Name: document.getElementById("s-school").value.trim(),
+      School_Name: toProperPhrase(document.getElementById("s-school").value),
       LRN: document.getElementById("s-lrn").value.trim(),
       PFF_ID: document.getElementById("s-pff-id").value.trim(),
       Preferred_Position: document.getElementById("s-position").value,
       Dominant_Foot: document.getElementById("s-foot").value,
       Kit_Size: document.getElementById("s-kit").value,
-      Parent1_Last_Name: document.getElementById("s-p1-last").value.trim(),
-      Parent1_Given_Name: document.getElementById("s-p1-given").value.trim(),
-      Parent1_Middle_Name: document.getElementById("s-p1-middle").value.trim(),
+      Parent1_Last_Name: toProperName(document.getElementById("s-p1-last").value),
+      Parent1_Given_Name: toProperName(document.getElementById("s-p1-given").value),
+      Parent1_Middle_Name: toProperName(document.getElementById("s-p1-middle").value, true),
       Parent1_Relationship: document.getElementById("s-p1-rel").value,
       Parent_Login_Mobile: document.getElementById("s-p1-mobile").value.trim(),
       Parent1_Mobile: document.getElementById("s-p1-mobile").value.trim(),
       PIN: document.getElementById("s-pin").value.trim(),
-      Parent1_Email: document.getElementById("s-p1-email").value.trim(),
-      Home_Address: document.getElementById("s-address").value.trim(),
-      Emergency_Name: document.getElementById("s-emerg-name").value.trim(),
+      Parent1_Email: document.getElementById("s-p1-email").value.trim().toLowerCase(),
+      Home_Address: toProperPhrase(document.getElementById("s-address").value),
+      Emergency_Name: toProperName(document.getElementById("s-emerg-name").value),
       Emergency_Mobile: document.getElementById("s-emerg-mobile").value.trim(),
       Blood_Type: document.getElementById("s-blood").value,
       Medical_Allergies: document.getElementById("s-allergies").value.trim() || "NO",
